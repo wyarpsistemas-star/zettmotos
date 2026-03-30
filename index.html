@@ -1,0 +1,1983 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zett Motos — Sistema ERP</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&family=Nunito+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --primary:#e31b23;--primary-hover:#c0171d;--primary-soft:rgba(227,27,35,0.08);
+  --success:#10b981;--success-soft:rgba(16,185,129,0.07);
+  --warning:#f59e0b;--warning-soft:rgba(245,158,11,0.07);
+  --danger:#ef4444;--danger-soft:rgba(239,68,68,0.07);
+  --purple:#8b5cf6;--purple-soft:rgba(139,92,246,0.07);
+  --dark:#1a1a2e;--sidebar-bg:#1a1a2e;--bg:#f8f4f0;--surface:#fff;
+  --border:#e8ddd4;--text:#1e293b;--text-muted:#64748b;--text-light:#94a3b8;
+  --radius:14px;--radius-lg:18px;--shadow-xs:0 1px 2px rgba(0,0,0,0.04);
+  --shadow-sm:0 1px 4px rgba(0,0,0,0.06);--shadow:0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg:0 10px 40px rgba(0,0,0,0.1);--transition:0.25s cubic-bezier(0.4,0,0.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4,h5,h6,.brand-text,.nav-link,.btn,.dashboard-number,.section-header{font-family:'Nunito',sans-serif;}
+
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;z-index:9999;display:flex;}
+.login-brand{width:55%;background:#0f0f0f;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:60px;}
+.login-brand::before{content:'';position:absolute;width:700px;height:700px;background:radial-gradient(circle,rgba(227,27,35,0.12) 0%,transparent 65%);top:-200px;right:-200px;animation:breathe 8s ease-in-out infinite;}
+.login-brand::after{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(227,27,35,0.08) 0%,transparent 65%);bottom:-150px;left:-150px;animation:breathe 10s ease-in-out infinite reverse;}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.15);opacity:1}}
+.brand-content{position:relative;z-index:2;text-align:center;}
+.brand-logo{width:200px;height:auto;margin-bottom:32px;filter:drop-shadow(0 0 30px rgba(227,27,35,0.4));animation:floatY 6s ease-in-out infinite;}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.brand-logo-fallback{font-family:'Nunito',sans-serif;font-size:2.4rem;font-weight:900;color:#fff;margin-bottom:24px;letter-spacing:-1px;}
+.brand-logo-fallback span{color:var(--primary);}
+.brand-title{font-family:'Nunito',sans-serif;font-size:2rem;font-weight:800;color:#fff;letter-spacing:-0.5px;margin-bottom:10px;}
+.brand-title span{color:var(--primary);}
+.brand-sub{font-size:0.95rem;color:rgba(255,255,255,0.45);font-weight:400;}
+.brand-stats{display:flex;gap:20px;margin-top:50px;justify-content:center;}
+.stat-card{text-align:center;padding:18px 24px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:16px;backdrop-filter:blur(10px);}
+.stat-card .num{font-family:'Nunito',sans-serif;font-size:1.7rem;font-weight:800;color:var(--primary);}
+.stat-card .lbl{font-size:0.7rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+.divider-line{position:absolute;right:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(227,27,35,0.5),transparent);}
+.login-form-side{width:45%;background:#fafafa;display:flex;align-items:center;justify-content:center;padding:60px 50px;}
+.form-wrapper{width:100%;max-width:380px;}
+.form-logo{width:160px;height:auto;margin-bottom:32px;display:block;}
+.form-logo-fallback{font-family:'Nunito',sans-serif;font-size:1.6rem;font-weight:900;color:var(--dark);margin-bottom:24px;}
+.form-logo-fallback span{color:var(--primary);}
+.form-title{font-family:'Nunito',sans-serif;font-size:1.8rem;font-weight:800;color:#111;margin-bottom:6px;}
+.form-subtitle{font-size:0.9rem;color:#9ca3af;margin-bottom:32px;}
+.field-group{margin-bottom:18px;}
+.field-label{font-size:0.75rem;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px;display:flex;align-items:center;gap:6px;font-family:'Nunito',sans-serif;}
+.field-label .material-symbols-outlined{font-size:16px;color:var(--primary);}
+.field-input{width:100%;height:50px;border:1.5px solid #e5e7eb;border-radius:14px;padding:0 18px;font-size:0.95rem;font-family:'Nunito Sans',sans-serif;background:#fff;color:#111;transition:.2s;outline:none;}
+.field-input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(227,27,35,0.08);}
+.field-input::placeholder{color:#d1d5db;}
+.remember-row{display:flex;align-items:center;gap:10px;margin:18px 0 24px;}
+.remember-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--primary);cursor:pointer;border-radius:5px;}
+.remember-row label{font-size:0.875rem;color:#6b7280;cursor:pointer;}
+.btn-login{width:100%;height:50px;background:linear-gradient(135deg,#e31b23,#b51419);border:none;border-radius:14px;color:#fff;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(227,27,35,0.3);transition:all .25s;}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(227,27,35,0.4);}
+.footer-brand{margin-top:36px;font-size:.75rem;color:#d1d5db;text-align:center;}
+.login-hint{color:#9ca3af;font-size:.78rem;margin-top:12px;text-align:center;}
+.login-hint span{color:var(--primary);font-weight:700;}
+@media(max-width:900px){.login-brand{display:none;}.login-form-side{width:100%;min-height:100vh;padding:40px 28px;background:#fff;}}
+
+/* ── SIDEBAR ── */
+.sidebar{width:270px;background:var(--sidebar-bg);height:100vh;position:fixed;left:0;top:0;z-index:1000;display:flex;flex-direction:column;overflow:hidden;transition:width var(--transition);}
+.sidebar::after{content:'';position:absolute;top:0;right:0;width:1px;height:100%;background:linear-gradient(180deg,rgba(227,27,35,0.3) 0%,transparent 40%,transparent 60%,rgba(227,27,35,0.3) 100%);}
+.sidebar.collapsed{width:78px;}
+.sidebar.collapsed .nav-label,.sidebar.collapsed .sidebar-footer .nav-label,.sidebar.collapsed .nav-section-title{display:none!important;}
+.sidebar.collapsed .nav-link{justify-content:center;padding:11px;}
+.sidebar.collapsed .nav-link .material-symbols-outlined{margin:0!important;}
+.sidebar.collapsed .sidebar-content{padding:1.5rem 0.5rem;}
+.sidebar.collapsed .header-logo{max-width:40px;}
+.sidebar.collapsed .sidebar-brand{display:none;}
+.sidebar-toggle{position:absolute;top:26px;right:-13px;width:26px;height:26px;background:var(--dark);border:1px solid rgba(255,255,255,0.08);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1001;transition:all .3s;color:rgba(255,255,255,0.5);box-shadow:0 2px 8px rgba(0,0,0,0.4);}
+.sidebar-toggle:hover{background:var(--primary);border-color:var(--primary);color:#fff;}
+.toggle-icon{font-size:16px;transition:transform .3s;}
+.sidebar.collapsed .toggle-icon{transform:rotate(180deg);}
+.sidebar-content{flex:1;display:flex;flex-direction:column;padding:1.5rem .9rem;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transparent;}
+.logo-container{text-align:center;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:1px solid rgba(255,255,255,0.05);}
+.header-logo{width:100%;max-width:130px;transition:.3s;}
+.sidebar-brand{color:rgba(255,255,255,.7);font-family:'Nunito',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:1px;margin-top:.4rem;}
+.nav-section-title{font-size:.6rem;font-weight:700;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:1.5px;padding:.6rem .8rem .3rem;margin-top:.3rem;}
+.nav-link{display:flex;align-items:center;padding:9px 14px;color:rgba(255,255,255,.5);text-decoration:none;border-radius:12px;margin-bottom:1px;transition:all .2s;font-size:.86rem;font-weight:600;cursor:pointer;position:relative;border:none;background:none;width:100%;text-align:left;font-family:'Nunito',sans-serif;}
+.nav-link:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.05);}
+.nav-link.active{color:#fff!important;background:rgba(227,27,35,.18)!important;font-weight:700;}
+.nav-link.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:55%;background:var(--primary);border-radius:0 3px 3px 0;}
+.nav-link .material-symbols-outlined{font-size:21px;margin-right:12px;opacity:.65;}
+.nav-link.active .material-symbols-outlined,.nav-link:hover .material-symbols-outlined{opacity:1;}
+.nav-link.disabled-nav{opacity:.3;cursor:not-allowed;pointer-events:none;}
+.nav-link.hidden-nav{display:none!important;}
+.sidebar-footer{padding:.6rem 0 0;border-top:1px solid rgba(255,255,255,.05);margin-top:auto;}
+
+/* ── TOPBAR ── */
+.topbar{position:fixed;top:0;right:0;left:270px;height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;z-index:900;background:rgba(248,244,240,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);transition:left var(--transition);}
+.topbar.collapsed{left:78px;}
+.topbar-left h5{font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;color:var(--dark);margin:0;letter-spacing:-.3px;}
+.topbar-left small{font-size:.72rem;color:var(--text-muted);}
+.user-chip{background:var(--surface);border-radius:var(--radius);padding:6px 14px;display:flex;align-items:center;border:1px solid var(--border);gap:8px;box-shadow:var(--shadow-xs);}
+.user-avatar{width:30px;height:30px;background:linear-gradient(135deg,var(--primary),#ff4757);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:#fff;font-family:'Nunito',sans-serif;}
+.nivel-badge{background:linear-gradient(135deg,var(--primary),#c0171d);color:#fff;padding:2px 9px;border-radius:20px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;}
+.mobile-toggle{display:none;position:fixed;top:10px;left:14px;z-index:1100;width:42px;height:42px;background:var(--dark);border:none;border-radius:var(--radius);color:#fff;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow);}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999;}
+.sidebar-overlay.show{display:block;}
+
+/* ── MAIN ── */
+.main-content{margin-left:270px;padding:2rem;padding-top:96px;min-height:100vh;transition:margin-left var(--transition);}
+.main-content.collapsed{margin-left:78px;}
+.page{display:none;}
+.page.active{display:block;animation:pageFade .35s ease;}
+@keyframes pageFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.glass-card{background:var(--surface);border-radius:var(--radius-lg);padding:1.5rem;border:1px solid var(--border);box-shadow:var(--shadow-xs);transition:all .25s ease;}
+.glass-card:hover{box-shadow:var(--shadow-sm);}
+.dashboard-card{background:var(--surface);border-radius:var(--radius-lg);padding:1.4rem;border:1px solid var(--border);transition:all .3s ease;height:100%;box-shadow:var(--shadow-xs);position:relative;overflow:hidden;}
+.dashboard-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:transparent;transition:background .3s;}
+.dashboard-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:transparent;}
+.dashboard-card:hover::after{background:var(--primary);}
+.dashboard-icon{width:46px;height:46px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;margin-bottom:.8rem;}
+.dashboard-icon .material-symbols-outlined{font-size:24px;}
+.dashboard-number{font-family:'Nunito',sans-serif;font-size:1.7rem;font-weight:900;margin:.3rem 0;letter-spacing:-.8px;color:var(--dark);}
+.card-label{font-family:'Nunito',sans-serif;font-size:.72rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.section-header{font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:800;color:var(--dark);display:flex;align-items:center;gap:8px;margin-bottom:1rem;}
+.section-header .material-symbols-outlined{font-size:22px;color:var(--primary);}
+.kpi-mini{background:var(--bg);border-radius:var(--radius);padding:.8rem 1rem;}
+.stat-bar{background:linear-gradient(135deg,#1a1a2e 0%,#0f172a 100%);border-radius:var(--radius-lg);padding:1rem 1.5rem;}
+.stat-bar .si{text-align:center;padding:.5rem .75rem;flex:1 1 0;min-width:0;}
+.stat-bar .si+.si{border-left:1px solid rgba(255,255,255,.08);}
+
+/* ── TABLE ── */
+.table{width:100%;font-size:.87rem;border-collapse:collapse;}
+.table thead th{background:var(--bg);font-family:'Nunito',sans-serif;font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);border-bottom:2px solid var(--border);padding:11px 14px;white-space:nowrap;text-align:left;}
+.table tbody td{padding:10px 14px;vertical-align:middle;border-bottom:1px solid #f4ede8;}
+.table tbody tr:hover{background:rgba(227,27,35,.03);}
+.table-responsive{overflow-x:auto;}
+
+/* ── BADGES ── */
+.bs{padding:4px 11px;border-radius:8px;font-size:.7rem;font-weight:700;letter-spacing:.3px;display:inline-block;font-family:'Nunito',sans-serif;}
+.bs.ok{background:var(--success-soft);color:var(--success);}
+.bs.warn{background:var(--warning-soft);color:#d97706;}
+.bs.err{background:var(--danger-soft);color:var(--danger);}
+.bs.info{background:rgba(99,102,241,.08);color:#6366f1;}
+.bs.muted{background:#f1f5f9;color:#64748b;}
+.bs.red{background:var(--primary-soft);color:var(--primary);}
+
+/* ── BUTTONS ── */
+.btn{border-radius:var(--radius);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;transition:all .2s;cursor:pointer;text-decoration:none;border:none;font-family:'Nunito',sans-serif;}
+.btn-primary{background:var(--primary);padding:10px 22px;font-size:.86rem;color:#fff;}
+.btn-primary:hover{background:var(--primary-hover);transform:translateY(-1px);box-shadow:0 4px 14px rgba(227,27,35,.25);}
+.btn-outline{border:1.5px solid var(--border);background:var(--surface);padding:8px 18px;font-size:.84rem;color:var(--text-muted);}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary);}
+.btn-outline-primary{border:1.5px solid var(--primary);background:transparent;padding:8px 18px;font-size:.84rem;color:var(--primary);}
+.btn-outline-primary:hover{background:var(--primary);color:#fff;}
+.btn-sm{padding:5px 12px;font-size:.8rem;border-radius:10px;}
+.btn-success{background:var(--success);color:#fff;border:none;padding:10px 22px;font-size:.86rem;font-weight:700;}
+.w-100{width:100%;}.mt-3{margin-top:1rem;}.mt-2{margin-top:.5rem;}.mb-3{margin-bottom:1rem;}.mb-4{margin-bottom:1.5rem;}
+.d-flex{display:flex;}.align-items-center{align-items:center;}.justify-content-between{justify-content:space-between;}
+.gap-2{gap:.5rem;}.gap-3{gap:.75rem;}.flex-wrap{flex-wrap:wrap;}
+.text-muted{color:var(--text-muted);}.text-success{color:var(--success);}.text-danger{color:var(--danger);}
+.fw-bold{font-weight:700;}.fs-5{font-size:1.1rem;}.border-bottom{border-bottom:1px solid var(--border);}
+.pb-3{padding-bottom:1rem;}.w-50{width:50%;}.text-center{text-align:center;}
+.list-group-item{padding:.75rem 0;border-bottom:1px solid var(--border);}
+.list-group-item:last-child{border-bottom:none;}
+
+/* ── FORMS ── */
+.form-control,.form-select{border:1.5px solid var(--border);border-radius:var(--radius);padding:9px 14px;font-size:.88rem;transition:all .2s;background:var(--surface);width:100%;font-family:'Nunito Sans',sans-serif;color:var(--text);}
+.form-control:focus,.form-select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);outline:none;}
+.form-label{font-size:.8rem;font-weight:700;color:var(--text-muted);margin-bottom:.35rem;display:block;font-family:'Nunito',sans-serif;}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:2000;display:none;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--surface);border-radius:var(--radius-lg);max-width:700px;width:90%;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);}
+.modal-box.modal-xl{max-width:950px;}
+.modal-box.modal-lg{max-width:800px;}
+.modal-header{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:1.25rem 1.5rem;border-radius:var(--radius-lg) var(--radius-lg) 0 0;display:flex;align-items:center;justify-content:space-between;}
+.modal-header h5{font-family:'Nunito',sans-serif;color:#fff;font-size:1rem;font-weight:800;display:flex;align-items:center;gap:8px;}
+.modal-close{background:none;border:none;color:rgba(255,255,255,.6);cursor:pointer;font-size:1.5rem;line-height:1;font-family:'Nunito',sans-serif;}
+.modal-close:hover{color:#fff;}
+.modal-body{padding:1.5rem;}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.5rem;}
+
+/* ── GRID ── */
+.row{display:flex;flex-wrap:wrap;margin:-.5rem;}
+.row.g-3{margin:-.75rem;}.row.g-4{margin:-1rem;}
+.col-12{flex:0 0 100%;max-width:100%;padding:.5rem;}
+.col-6{flex:0 0 50%;max-width:50%;padding:.5rem;}
+.col-4{flex:0 0 33.333%;max-width:33.333%;padding:.5rem;}
+.col-lg-3{flex:0 0 25%;max-width:25%;padding:.5rem;}
+.col-lg-4{flex:0 0 33.333%;max-width:33.333%;padding:.5rem;}
+.col-lg-6{flex:0 0 50%;max-width:50%;padding:.5rem;}
+.col-lg-8{flex:0 0 66.666%;max-width:66.666%;padding:.5rem;}
+.col-xl-4{flex:0 0 33.333%;max-width:33.333%;padding:.5rem;}
+.row.g-3 > *{padding:.75rem;}.row.g-4 > *{padding:1rem;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--dark);color:#fff;padding:1rem 1.5rem;border-radius:var(--radius);display:flex;align-items:center;gap:.75rem;z-index:9999;transform:translateY(100px);opacity:0;transition:.3s;font-size:.9rem;box-shadow:var(--shadow-lg);font-family:'Nunito',sans-serif;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-left:4px solid var(--success);}
+.toast.error{border-left:4px solid var(--danger);}
+.toast.info{border-left:4px solid var(--primary);}
+
+/* ── SEARCH ── */
+.search-bar{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:9px 14px;display:flex;align-items:center;gap:8px;transition:.2s;}
+.search-bar:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);}
+.search-bar input{border:none;outline:none;font-size:.88rem;background:none;color:var(--text);flex:1;font-family:'Nunito Sans',sans-serif;}
+.search-bar .material-symbols-outlined{color:var(--text-muted);font-size:20px;}
+
+/* ── PROGRESS ── */
+.progress-bar-wrap{background:#f1ede9;border-radius:100px;height:8px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:100px;background:var(--primary);transition:.5s;}
+.progress-fill.green{background:var(--success);}
+.progress-fill.orange{background:var(--warning);}
+
+/* ── AVATAR ── */
+.av{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;flex-shrink:0;font-family:'Nunito',sans-serif;}
+
+/* ── PAGINATION ── */
+.pagination{display:flex;gap:4px;margin-top:1rem;justify-content:center;}
+.page-btn{border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:5px 11px;font-size:.82rem;font-weight:700;color:var(--text-muted);cursor:pointer;transition:.2s;font-family:'Nunito',sans-serif;}
+.page-btn:hover,.page-btn.active{background:var(--primary);border-color:var(--primary);color:#fff;}
+
+/* ── DEMO BANNER ── */
+.demo-banner{background:linear-gradient(90deg,var(--primary),#c0171d);color:#fff;padding:.5rem 1.5rem;font-size:.78rem;font-weight:700;letter-spacing:.3px;text-align:center;font-family:'Nunito',sans-serif;}
+
+/* ── CONTRACT PREVIEW ── */
+.contract-preview{background:#fff;border:2px solid var(--border);border-radius:var(--radius);padding:2rem;font-family:'Nunito Sans',sans-serif;font-size:.85rem;line-height:1.8;color:#1a1a2e;}
+.contract-preview h2{font-family:'Nunito',sans-serif;font-size:1rem;font-weight:900;text-align:center;text-transform:uppercase;margin-bottom:1.5rem;letter-spacing:1px;}
+.contract-preview h3{font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:800;text-transform:uppercase;margin:1.2rem 0 .5rem;}
+.contract-field-row{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:.3rem;}
+.contract-field{flex:1;min-width:180px;border-bottom:1.5px solid #1a1a2e;padding:2px 0;font-size:.82rem;}
+.contract-field label{font-size:.7rem;font-weight:700;text-transform:uppercase;color:#64748b;display:block;margin-bottom:2px;}
+.contract-clause{margin-bottom:.8rem;font-size:.82rem;text-align:justify;}
+.contract-clause strong{font-weight:800;}
+
+/* ── SETTINGS TABS CONTROL ── */
+.settings-tab-item{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.2rem;border:1.5px solid var(--border);border-radius:var(--radius);margin-bottom:.6rem;background:var(--bg);}
+.settings-tab-item .tab-info{display:flex;align-items:center;gap:.75rem;}
+.settings-tab-item .tab-info .material-symbols-outlined{color:var(--text-muted);font-size:22px;}
+.settings-tab-item .tab-name{font-family:'Nunito',sans-serif;font-weight:700;font-size:.9rem;}
+.settings-tab-item .tab-desc{font-size:.75rem;color:var(--text-muted);}
+.toggle-switch{position:relative;width:44px;height:24px;cursor:pointer;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:#e2e8f0;border-radius:24px;transition:.3s;}
+.toggle-slider:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.toggle-switch input:checked + .toggle-slider{background:var(--success);}
+.toggle-switch input:checked + .toggle-slider:before{transform:translateX(20px);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:992px){
+  .sidebar{transform:translateX(-100%);transition:transform .3s;}
+  .sidebar.mobile-open{transform:translateX(0);}
+  .sidebar.collapsed{width:270px;}
+  .main-content,.main-content.collapsed{margin-left:0;padding:1rem;padding-top:80px;}
+  .topbar,.topbar.collapsed{left:0!important;padding-left:60px;height:60px;}
+  .col-lg-3,.col-lg-4,.col-lg-6,.col-lg-8,.col-xl-4{flex:0 0 100%;max-width:100%;}
+  .col-6{flex:0 0 50%;max-width:50%;}
+  .mobile-toggle{display:flex!important;}
+}
+@media(max-width:576px){
+  .col-6{flex:0 0 100%;max-width:100%;}
+  .dashboard-number{font-size:1.3rem;}
+  .user-chip{display:none;}
+  .brand-stats{gap:12px;}
+  .stat-card{padding:14px 16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div id="loginScreen">
+  <div class="login-brand">
+    <div class="divider-line"></div>
+    <div class="brand-content">
+      <img src="https://i.ibb.co/5hm1k7jy/logozett.png" class="brand-logo" alt="Zett Motos"
+           onerror="this.style.display='none';document.getElementById('brandFallback').style.display='block'">
+      <div id="brandFallback" style="display:none" class="brand-logo-fallback">⚡ZETT<span>MOTOS</span></div>
+      <h1 class="brand-title">Sistema <span>Zett</span> Motos</h1>
+      <p class="brand-sub">Gestão Integrada de Concessionária</p>
+      <div class="brand-stats">
+        <div class="stat-card"><div class="num">100%</div><div class="lbl">Online</div></div>
+        <div class="stat-card"><div class="num">24h</div><div class="lbl">Acesso</div></div>
+        <div class="stat-card"><div class="num">🔒</div><div class="lbl">Seguro</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="login-form-side">
+    <div class="form-wrapper">
+      <img src="https://i.ibb.co/5hm1k7jy/logozett.png" class="form-logo" alt="Zett Motos"
+           onerror="this.style.display='none';document.getElementById('formLogoFallback').style.display='block'">
+      <div id="formLogoFallback" style="display:none" class="form-logo-fallback">⚡ZETT<span>MOTOS</span></div>
+      <h2 class="form-title">Bem-vindo!</h2>
+      <p class="form-subtitle">Faça login para acessar o painel</p>
+      <div class="field-group">
+        <label class="field-label"><span class="material-symbols-outlined">person</span>Usuário</label>
+        <input type="text" id="loginUser" class="field-input" placeholder="admin" value="admin">
+      </div>
+      <div class="field-group">
+        <label class="field-label"><span class="material-symbols-outlined">lock</span>Senha</label>
+        <input type="password" id="loginPass" class="field-input" placeholder="••••••••" value="zett2024">
+      </div>
+      <div class="remember-row">
+        <input type="checkbox" id="rememberMe">
+        <label for="rememberMe">Lembrar-me neste dispositivo</label>
+      </div>
+      <button class="btn-login" onclick="doLogin()">
+        <span class="material-symbols-outlined">login</span>Entrar no Sistema
+      </button>
+      <p class="login-hint">Usuário: <span>admin</span> · Senha: <span>zett2024</span></p>
+      <p class="footer-brand">© 2026 Zett Motos — Todos os direitos reservados</p>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE TOGGLE -->
+<button class="mobile-toggle" id="mobileToggle" onclick="toggleMobile()">
+  <span class="material-symbols-outlined">menu</span>
+</button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobile()"></div>
+
+<!-- DEMO BANNER -->
+<div class="demo-banner" id="demoBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:1200;">
+  <span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle">info</span>
+  MODO DEMONSTRAÇÃO — Dados fictícios para simulação
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar" id="topbar">
+  <div class="topbar-left">
+    <h5 id="pageTitle">Dashboard</h5>
+    <small id="pageSubtitle">Visão geral do sistema</small>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <div class="user-chip">
+      <div class="user-avatar">A</div>
+      <span style="font-weight:700;font-size:.88rem;color:var(--dark);font-family:'Nunito',sans-serif">Administrador</span>
+      <span class="nivel-badge">admin</span>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-toggle" onclick="toggleSidebar()">
+    <span class="material-symbols-outlined toggle-icon">chevron_left</span>
+  </div>
+  <div class="sidebar-content">
+    <div class="logo-container">
+      <img src="https://i.ibb.co/27k1FMs9/zettimotoslogo.png" class="header-logo" alt="Zett Motos"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <div style="display:none;font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:900;color:#fff">⚡ZETT<span style="color:var(--primary)">MOTOS</span></div>
+      <div class="sidebar-brand">Zett Motos</div>
+    </div>
+    <div class="nav-section-title">Principal</div>
+    <button class="nav-link active" id="nav-dashboard" onclick="navigate('dashboard',this,'Dashboard','Visão geral do sistema')">
+      <span class="material-symbols-outlined">dashboard</span><span class="nav-label">Dashboard</span>
+    </button>
+    <div class="nav-section-title">Operações</div>
+    <button class="nav-link" id="nav-clientes" onclick="navigate('clientes',this,'Clientes','Gerenciamento de clientes')">
+      <span class="material-symbols-outlined">person_add</span><span class="nav-label">Clientes</span>
+    </button>
+    <button class="nav-link" id="nav-estoque" onclick="navigate('estoque',this,'Entrada / Estoque','Veículos disponíveis')">
+      <span class="material-symbols-outlined">two_wheeler</span><span class="nav-label">Entrada / Estoque</span>
+    </button>
+    <button class="nav-link hidden-nav disabled-nav" id="nav-compras" onclick="navigate('compras',this,'Compras','Registro de compras')">
+      <span class="material-symbols-outlined">add_shopping_cart</span><span class="nav-label">Compras</span>
+    </button>
+    <button class="nav-link" id="nav-vendas" onclick="navigate('vendas',this,'Vendas','Histórico de vendas')">
+      <span class="material-symbols-outlined">shopping_cart</span><span class="nav-label">Vendas</span>
+    </button>
+    <button class="nav-link disabled-nav hidden-nav" id="nav-consignacao">
+      <span class="material-symbols-outlined">handshake</span><span class="nav-label">Consignação</span>
+    </button>
+    <button class="nav-link disabled-nav hidden-nav" id="nav-oficina">
+      <span class="material-symbols-outlined">build</span><span class="nav-label">Oficina</span>
+    </button>
+    <div class="nav-section-title">Financeiro</div>
+    <button class="nav-link" id="nav-boletos" onclick="navigate('boletos',this,'Boletos','Painel financeiro')">
+      <span class="material-symbols-outlined">receipt</span><span class="nav-label">Boletos</span>
+    </button>
+    <button class="nav-link" id="nav-promissorias" onclick="navigate('promissorias',this,'Promissórias','Controle de promissórias')">
+      <span class="material-symbols-outlined">receipt_long</span><span class="nav-label">Promissórias</span>
+    </button>
+    <button class="nav-link" id="nav-relatorios" onclick="navigate('relatorios',this,'Relatórios','Análise de desempenho')">
+      <span class="material-symbols-outlined">analytics</span><span class="nav-label">Relatórios</span>
+    </button>
+    <div class="nav-section-title">Marketplaces</div>
+    <button class="nav-link disabled-nav hidden-nav" id="nav-anuncios">
+      <span class="material-symbols-outlined">storefront</span><span class="nav-label">Anúncios</span>
+    </button>
+    <button class="nav-link disabled-nav hidden-nav" id="nav-marketplace">
+      <span class="material-symbols-outlined">settings_input_composite</span><span class="nav-label">Config Marketplaces</span>
+    </button>
+    <div class="nav-section-title">Equipe</div>
+    <button class="nav-link" id="nav-vendedores" onclick="navigate('vendedores',this,'Vendedores','Equipe de vendas')">
+      <span class="material-symbols-outlined">badge</span><span class="nav-label">Vendedores</span>
+    </button>
+    <button class="nav-link disabled-nav hidden-nav" id="nav-investidores">
+      <span class="material-symbols-outlined">account_balance</span><span class="nav-label">Investidores</span>
+    </button>
+    <button class="nav-link disabled-nav hidden-nav" id="nav-mecanicos">
+      <span class="material-symbols-outlined">engineering</span><span class="nav-label">Mecânicos</span>
+    </button>
+    <button class="nav-link disabled-nav hidden-nav" id="nav-financeiro">
+      <span class="material-symbols-outlined">monitoring</span><span class="nav-label">Menu Financeiro</span>
+    </button>
+    <div class="nav-section-title">Sistema</div>
+    <button class="nav-link" id="nav-usuarios" onclick="navigate('usuarios',this,'Usuários','Controle de acesso')">
+      <span class="material-symbols-outlined">group</span><span class="nav-label">Usuários</span>
+    </button>
+    <button class="nav-link" id="nav-configuracoes" onclick="navigate('configuracoes',this,'Configurações','Preferências do sistema')">
+      <span class="material-symbols-outlined">settings</span><span class="nav-label">Configurações</span>
+    </button>
+    <div class="sidebar-footer">
+      <button class="nav-link" style="color:var(--danger);font-weight:800" onclick="doLogout()">
+        <span class="material-symbols-outlined">logout</span><span class="nav-label">Sair do Sistema</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ MAIN CONTENT ══ -->
+<main class="main-content" id="mainContent">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="row mb-4">
+    <div class="col-12"><h5 class="section-header mb-3"><span class="material-symbols-outlined">payments</span>Painel Financeiro — Boletos</h5></div>
+    <div class="col-xl-4 col-lg-6 col-6">
+      <div class="dashboard-card" style="border-left:4px solid #6f42c1;cursor:pointer" onclick="openBoletosModal('total')">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="card-label mb-1" style="color:#6f42c1">Total Em Aberto</p>
+            <div class="dashboard-number">R$ 1.145.769,14</div>
+            <small class="text-muted"><strong>1407</strong> boletos pendentes</small>
+          </div>
+          <div class="dashboard-icon" style="background:rgba(111,66,193,.1);color:#6f42c1"><span class="material-symbols-outlined">account_balance_wallet</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-lg-6 col-6">
+      <div class="dashboard-card" style="border-left:4px solid #0dcaf0;cursor:pointer" onclick="openBoletosModal('vencer')">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="card-label mb-1" style="color:#0dcaf0">A Vencer no Mês</p>
+            <div class="dashboard-number">R$ 2.805,91</div>
+            <small class="text-muted"><strong>4</strong> boletos vencem em Mar/2026</small>
+          </div>
+          <div class="dashboard-icon" style="background:rgba(13,202,240,.1);color:#0dcaf0"><span class="material-symbols-outlined">event_upcoming</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-lg-6 col-6">
+      <div class="dashboard-card" style="border-left:4px solid var(--danger);cursor:pointer" onclick="openBoletosModal('vencidos')">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="card-label mb-1 text-danger">Vencidos</p>
+            <div class="dashboard-number">R$ 11.960,60</div>
+            <small class="text-muted"><strong>9</strong> boletos atrasados</small>
+          </div>
+          <div class="dashboard-icon" style="background:var(--danger-soft);color:var(--danger)"><span class="material-symbols-outlined">warning</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-lg-6 col-6">
+      <div class="dashboard-card" style="border-left:4px solid var(--success);cursor:pointer" onclick="openBoletosModal('pagos')">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="card-label mb-1 text-success">Recebidos no Mês</p>
+            <div class="dashboard-number">R$ 17.959,61</div>
+            <small class="text-muted"><strong>24</strong> boletos pagos em Mar/2026</small>
+          </div>
+          <div class="dashboard-icon" style="background:var(--success-soft);color:var(--success)"><span class="material-symbols-outlined">verified</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-lg-6 col-6">
+      <div class="dashboard-card" style="border-left:4px solid #fd7e14;cursor:pointer" onclick="openBoletosModal('receber')">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="card-label mb-1" style="color:#fd7e14">A Receber (Em Dia)</p>
+            <div class="dashboard-number">R$ 1.133.808,54</div>
+            <small class="text-muted"><strong>1398</strong> boletos no prazo</small>
+          </div>
+          <div class="dashboard-icon" style="background:rgba(253,126,20,.1);color:#fd7e14"><span class="material-symbols-outlined">pending_actions</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4 col-lg-6 col-6">
+      <div class="dashboard-card" style="border-left:4px solid #20c997;cursor:pointer" onclick="openBoletosModal('30dias')">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="card-label mb-1" style="color:#20c997">A Receber em 30 Dias</p>
+            <div class="dashboard-number">R$ 49.611,66</div>
+            <small class="text-muted"><strong>58</strong> boletos nos próximos 30 dias</small>
+          </div>
+          <div class="dashboard-icon" style="background:rgba(32,201,151,.1);color:#20c997"><span class="material-symbols-outlined">date_range</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="stat-bar d-flex align-items-center flex-wrap" style="color:#fff">
+        <div class="si"><small style="color:rgba(255,255,255,.5);display:block">Total Boletos</small><strong class="fs-5">1407</strong></div>
+        <div class="si"><small style="color:rgba(255,255,255,.5);display:block">Em Dia</small><strong class="fs-5" style="color:#36b9cc">1398</strong></div>
+        <div class="si"><small style="color:rgba(255,255,255,.5);display:block">Vencidos</small><strong class="fs-5" style="color:#e74a3b">9</strong></div>
+        <div class="si"><small style="color:rgba(255,255,255,.5);display:block">Pagos (Mês)</small><strong class="fs-5" style="color:#1cc88a">24</strong></div>
+        <div class="si"><small style="color:rgba(255,255,255,.5);display:block">Taxa Recebimento</small><strong class="fs-5" style="color:#f6c23e">1.7%</strong></div>
+        <div class="si"><button class="btn btn-outline" style="border-color:rgba(255,255,255,.3);color:#000;font-size:.8rem" onclick="navigate('boletos',document.getElementById('nav-boletos'),'Boletos','Painel financeiro')">Ver Boletos →</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="dashboard-card"><div class="dashboard-icon" style="background:var(--primary-soft);color:var(--primary)"><span class="material-symbols-outlined">inventory_2</span></div><div class="card-label">Em Estoque</div><div class="dashboard-number" id="kpiEstoqueQtd">8</div><small class="text-muted">veículos disponíveis</small></div></div>
+    <div class="col-6 col-lg-3"><div class="dashboard-card"><div class="dashboard-icon" style="background:var(--success-soft);color:var(--success)"><span class="material-symbols-outlined">check_circle</span></div><div class="card-label">Vendidas</div><div class="dashboard-number">10</div><small class="text-muted">veículos vendidos</small></div></div>
+    <div class="col-6 col-lg-3"><div class="dashboard-card"><div class="dashboard-icon" style="background:rgba(245,158,11,.1);color:#d97706"><span class="material-symbols-outlined">groups</span></div><div class="card-label">Total Clientes</div><div class="dashboard-number" id="kpiClientesQtd">15</div><small class="text-muted">clientes cadastrados</small></div></div>
+    <div class="col-6 col-lg-3"><div class="dashboard-card"><div class="dashboard-icon" style="background:var(--purple-soft);color:var(--purple)"><span class="material-symbols-outlined">payments</span></div><div class="card-label">Faturamento do Mês</div><div class="dashboard-number">R$ 139.900</div><small class="text-muted">Março 2026</small></div></div>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="glass-card">
+        <h5 class="section-header"><span class="material-symbols-outlined">trending_up</span>Vendas nos Últimos 6 Meses</h5>
+        <canvas id="chartVendas" height="100"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="glass-card">
+        <h5 class="section-header mb-3"><span class="material-symbols-outlined">build</span>Resumo da Oficina</h5>
+        <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+          <div class="text-center w-50" style="border-right:1px solid var(--border)"><span class="d-block text-muted" style="font-size:.8rem">Custos Preparação</span><strong style="color:var(--primary);font-size:1.1rem">R$ 6.967,16</strong></div>
+          <div class="text-center w-50"><span class="d-block text-muted" style="font-size:.8rem">Custos Garantia</span><strong class="text-danger" style="font-size:1.1rem">R$ 2.047,90</strong></div>
+        </div>
+        <div class="text-muted mb-2" style="font-size:.85rem"><span class="material-symbols-outlined" style="font-size:18px;vertical-align:middle">handyman</span> O.S. Abertas</div>
+        <div class="list-group-item d-flex justify-content-between align-items-center"><div><strong style="font-size:.85rem">Honda Fan 150 Esdi 2012</strong><br><small class="text-muted">Garantia</small></div><span class="bs warn">Em Andamento</span></div>
+        <div class="list-group-item d-flex justify-content-between align-items-center"><div><strong style="font-size:.85rem">Yamaha Fazer 250 Le 2021</strong><br><small class="text-muted">Zett Motos</small></div><span class="bs muted">Aguardando</span></div>
+        <div class="list-group-item d-flex justify-content-between align-items-center"><div><strong style="font-size:.85rem">Yamaha Factor 150 Ed 2022</strong><br><small class="text-muted">Zett Motos</small></div><span class="bs muted">Aguardando</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="row g-4 mt-2">
+    <div class="col-lg-6">
+      <div class="glass-card">
+        <h5 class="section-header"><span class="material-symbols-outlined">directions_car</span>Veículos em Estoque</h5>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Placa</th><th>Veículo</th><th>Ano</th><th>Valor</th></tr></thead><tbody id="estoqueTableDash"></tbody></table></div>
+        <button class="btn btn-outline-primary w-100 mt-3" onclick="navigate('estoque',document.getElementById('nav-estoque'),'Entrada / Estoque','Veículos disponíveis')">Ver estoque completo</button>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="glass-card">
+        <h5 class="section-header"><span class="material-symbols-outlined">receipt_long</span>Últimas Vendas</h5>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Data</th><th>Cliente</th><th>Veículo</th><th>Valor</th></tr></thead><tbody id="vendasTableDash"></tbody></table></div>
+        <button class="btn btn-outline-primary w-100 mt-3" onclick="navigate('vendas',document.getElementById('nav-vendas'),'Vendas','Histórico de vendas')">Ver todas as vendas</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ESTOQUE -->
+<div class="page" id="page-estoque">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h5 class="section-header mb-0"><span class="material-symbols-outlined">two_wheeler</span>Veículos em Estoque</h5>
+    <button class="btn btn-primary" onclick="openModal('modalNovoVeiculo')"><span class="material-symbols-outlined">add</span>Novo Veículo</button>
+  </div>
+  <div class="glass-card mb-3">
+    <div class="row g-3">
+      <div class="col-lg-4"><div class="search-bar"><span class="material-symbols-outlined">search</span><input type="text" id="searchEstoque" placeholder="Buscar por placa, modelo..." oninput="filterEstoque()"></div></div>
+      <div class="col-lg-3"><select class="form-select" id="filterMarca" onchange="filterEstoque()"><option value="">Todas as marcas</option><option>Honda</option><option>Yamaha</option><option>Kawasaki</option><option>BMW</option><option>Suzuki</option><option>Royal Enfield</option></select></div>
+      <div class="col-lg-3"><select class="form-select" id="filterStatus" onchange="filterEstoque()"><option value="">Todos os status</option><option>Disponível</option><option>Reservada</option></select></div>
+    </div>
+  </div>
+  <div class="glass-card">
+    <div class="table-responsive"><table class="table"><thead><tr><th>Placa</th><th>Veículo</th><th>Ano</th><th>Cor</th><th>Custo Total</th><th>Valor Venda</th><th>Margem</th><th>Status</th><th>Ações</th></tr></thead><tbody id="estoqueTable"></tbody></table></div>
+    <div class="pagination" id="estoquePagination"></div>
+  </div>
+</div>
+
+<!-- VENDAS -->
+<div class="page" id="page-vendas">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h5 class="section-header mb-0"><span class="material-symbols-outlined">shopping_cart</span>Histórico de Vendas</h5>
+    <button class="btn btn-primary" onclick="openNovaVendaModal()"><span class="material-symbols-outlined">add</span>Registrar Venda</button>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-lg-3 col-6"><div class="kpi-mini"><div class="card-label">Total Vendas</div><div class="dashboard-number" style="font-size:1.4rem" id="kpiTotalVendas">-</div></div></div>
+    <div class="col-lg-3 col-6"><div class="kpi-mini"><div class="card-label">Faturamento Total</div><div class="dashboard-number" style="font-size:1.4rem;color:var(--success)" id="kpiFaturamento">-</div></div></div>
+    <div class="col-lg-3 col-6"><div class="kpi-mini"><div class="card-label">Lucro Total</div><div class="dashboard-number" style="font-size:1.4rem;color:var(--primary)" id="kpiLucro">-</div></div></div>
+    <div class="col-lg-3 col-6"><div class="kpi-mini"><div class="card-label">Ticket Médio</div><div class="dashboard-number" style="font-size:1.4rem;color:var(--purple)" id="kpiTicket">-</div></div></div>
+  </div>
+  <div class="glass-card mb-3">
+    <div class="row g-3">
+      <div class="col-lg-5"><div class="search-bar"><span class="material-symbols-outlined">search</span><input type="text" id="searchVendas" placeholder="Buscar por cliente, veículo, placa..." oninput="filterVendas()"></div></div>
+    </div>
+  </div>
+  <div class="glass-card">
+    <div class="table-responsive"><table class="table"><thead><tr><th>Data</th><th>Placa</th><th>Veículo</th><th>Cliente</th><th>Custo</th><th>Valor Venda</th><th>Lucro</th><th>Margem</th><th>Contrato</th></tr></thead><tbody id="vendasTable"></tbody></table></div>
+    <div class="pagination" id="vendasPagination"></div>
+  </div>
+</div>
+
+<!-- COMPRAS (hidden) -->
+<div class="page" id="page-compras"></div>
+
+<!-- CLIENTES -->
+<div class="page" id="page-clientes">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h5 class="section-header mb-0"><span class="material-symbols-outlined">person_add</span>Clientes Cadastrados</h5>
+    <button class="btn btn-primary" onclick="openModal('modalNovoCliente')"><span class="material-symbols-outlined">add</span>Novo Cliente</button>
+  </div>
+  <div class="glass-card mb-3"><div class="search-bar"><span class="material-symbols-outlined">search</span><input type="text" id="searchClientes" placeholder="Buscar cliente por nome, CPF ou telefone..." oninput="filterClientes()"></div></div>
+  <div class="glass-card">
+    <div class="table-responsive"><table class="table"><thead><tr><th>Nome</th><th>CPF</th><th>RG</th><th>Telefone</th><th>Endereço</th><th>Cidade</th><th>Empresa</th><th>Compras</th><th>Ações</th></tr></thead><tbody id="clientesTable"></tbody></table></div>
+    <div class="pagination" id="clientesPagination"></div>
+  </div>
+</div>
+
+<!-- BOLETOS -->
+<div class="page" id="page-boletos">
+  <h5 class="section-header mb-4"><span class="material-symbols-outlined">receipt</span>Gerenciamento de Boletos</h5>
+  <div class="row g-3 mb-4">
+    <div class="col-lg-4 col-6"><div class="dashboard-card" style="border-left:4px solid #6f42c1"><div class="card-label" style="color:#6f42c1">Total em Aberto</div><div class="dashboard-number">R$ 1.145.769,14</div><small class="text-muted">1407 boletos</small></div></div>
+    <div class="col-lg-4 col-6"><div class="dashboard-card" style="border-left:4px solid var(--danger)"><div class="card-label text-danger">Vencidos</div><div class="dashboard-number">R$ 11.960,60</div><small class="text-muted">9 boletos em atraso</small></div></div>
+    <div class="col-lg-4 col-6"><div class="dashboard-card" style="border-left:4px solid var(--success)"><div class="card-label text-success">Recebido no Mês</div><div class="dashboard-number">R$ 17.959,61</div><small class="text-muted">24 boletos pagos</small></div></div>
+  </div>
+  <div class="glass-card">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn btn-sm btn-primary" onclick="filterBoletos('todos')">Todos</button>
+        <button class="btn btn-sm btn-outline" onclick="filterBoletos('pendente')">Pendentes</button>
+        <button class="btn btn-sm btn-outline" onclick="filterBoletos('vencido')">Vencidos</button>
+        <button class="btn btn-sm btn-outline" onclick="filterBoletos('pago')">Pagos</button>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('modalNovoBoleto')"><span class="material-symbols-outlined">add</span>Novo Boleto</button>
+    </div>
+    <div class="table-responsive"><table class="table"><thead><tr><th>Cliente</th><th>Nosso Nº</th><th>Parcela</th><th>Valor</th><th>Vencimento</th><th>Status</th><th>Dias</th><th>Ação</th></tr></thead><tbody id="boletosTable"></tbody></table></div>
+  </div>
+</div>
+
+<!-- PROMISSÓRIAS -->
+<div class="page" id="page-promissorias">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h5 class="section-header mb-0"><span class="material-symbols-outlined">receipt_long</span>Promissórias</h5>
+    <button class="btn btn-primary" onclick="openModal('modalNovaPromissoria')"><span class="material-symbols-outlined">add</span>Nova Promissória</button>
+  </div>
+  <div class="glass-card">
+    <div class="table-responsive"><table class="table"><thead><tr><th>Cliente</th><th>Veículo</th><th>Valor</th><th>Vencimento</th><th>Status</th><th>Ação</th></tr></thead><tbody id="promissoriasTable"></tbody></table></div>
+  </div>
+</div>
+
+<!-- RELATÓRIOS -->
+<div class="page" id="page-relatorios">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h5 class="section-header mb-0"><span class="material-symbols-outlined">analytics</span>Relatórios de Desempenho</h5>
+  </div>
+
+  <!-- FILTROS RÁPIDOS -->
+  <div class="glass-card mb-4">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <span class="material-symbols-outlined" style="color:var(--primary);font-size:20px">filter_list</span>
+      <strong style="font-family:'Nunito',sans-serif;font-size:.9rem">Filtros Rápidos</strong>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-sm btn-primary" id="filtroBtn-todos" onclick="aplicarFiltroRelatorio('todos',this)">
+        <span class="material-symbols-outlined" style="font-size:16px">all_inclusive</span>Todos os Registros
+      </button>
+      <button class="btn btn-sm btn-outline" id="filtroBtn-maiorLucro" onclick="aplicarFiltroRelatorio('maiorLucro',this)">
+        <span class="material-symbols-outlined" style="font-size:16px">trending_up</span>Maior Lucro
+      </button>
+      <button class="btn btn-sm btn-outline" id="filtroBtn-maiorMargem" onclick="aplicarFiltroRelatorio('maiorMargem',this)">
+        <span class="material-symbols-outlined" style="font-size:16px">percent</span>Maior Margem %
+      </button>
+      <button class="btn btn-sm btn-outline" id="filtroBtn-honda" onclick="aplicarFiltroRelatorio('honda',this)">
+        <span class="material-symbols-outlined" style="font-size:16px">two_wheeler</span>Honda
+      </button>
+      <button class="btn btn-sm btn-outline" id="filtroBtn-yamaha" onclick="aplicarFiltroRelatorio('yamaha',this)">
+        <span class="material-symbols-outlined" style="font-size:16px">two_wheeler</span>Yamaha
+      </button>
+      <button class="btn btn-sm btn-outline" id="filtroBtn-premium" onclick="aplicarFiltroRelatorio('premium',this)">
+        <span class="material-symbols-outlined" style="font-size:16px">star</span>Premium (+R$20k)
+      </button>
+      <button class="btn btn-sm btn-outline" id="filtroBtn-populares" onclick="aplicarFiltroRelatorio('populares',this)">
+        <span class="material-symbols-outlined" style="font-size:16px">local_offer</span>Populares (até R$10k)
+      </button>
+      <button class="btn btn-sm btn-outline" id="filtroBtn-prejuizo" onclick="aplicarFiltroRelatorio('prejuizo',this)">
+        <span class="material-symbols-outlined" style="font-size:16px">trending_down</span>Menor Lucro
+      </button>
+    </div>
+    <div class="d-flex gap-3 mt-3 flex-wrap">
+      <div style="flex:1;min-width:140px">
+        <label class="form-label">Buscar veículo</label>
+        <input class="form-control" id="relBusca" placeholder="Ex: Honda, Titan, Fan..." oninput="aplicarFiltroRelatorio('busca',null)">
+      </div>
+      <div style="flex:1;min-width:120px">
+        <label class="form-label">Lucro mínimo (R$)</label>
+        <input class="form-control" type="number" id="relLucroMin" placeholder="0" oninput="aplicarFiltroRelatorio('busca',null)">
+      </div>
+      <div style="flex:1;min-width:120px">
+        <label class="form-label">Margem mínima (%)</label>
+        <input class="form-control" type="number" id="relMargemMin" placeholder="0" oninput="aplicarFiltroRelatorio('busca',null)">
+      </div>
+      <div style="flex:1;min-width:120px">
+        <label class="form-label">Ordenar por</label>
+        <select class="form-select" id="relOrdem" onchange="aplicarFiltroRelatorio('busca',null)">
+          <option value="lucro">Maior Lucro</option>
+          <option value="margem">Maior Margem</option>
+          <option value="venda">Maior Venda</option>
+          <option value="custo">Maior Custo</option>
+        </select>
+      </div>
+    </div>
+    <div class="mt-3 d-flex gap-3 flex-wrap" id="relResumoFiltro" style="font-size:.82rem;color:var(--text-muted)"></div>
+  </div>
+
+  <!-- KPIs do período filtrado -->
+  <div class="row g-3 mb-4" id="relKpis">
+    <div class="col-6 col-lg-3"><div class="kpi-mini"><div class="card-label">Registros</div><div class="dashboard-number" style="font-size:1.4rem" id="relKpiQtd">—</div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi-mini"><div class="card-label">Faturamento Total</div><div class="dashboard-number" style="font-size:1.4rem;color:var(--success)" id="relKpiFat">—</div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi-mini"><div class="card-label">Lucro Total</div><div class="dashboard-number" style="font-size:1.4rem;color:var(--primary)" id="relKpiLucro">—</div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi-mini"><div class="card-label">Margem Média</div><div class="dashboard-number" style="font-size:1.4rem;color:var(--purple)" id="relKpiMargem">—</div></div></div>
+  </div>
+
+  <!-- Gráficos menores lado a lado -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-5">
+      <div class="glass-card" style="padding:1rem">
+        <h5 class="section-header" style="font-size:.85rem;margin-bottom:.75rem"><span class="material-symbols-outlined" style="font-size:18px">pie_chart</span>Distribuição por Marca</h5>
+        <div style="max-height:200px;display:flex;align-items:center;justify-content:center">
+          <canvas id="chartMarca" style="max-height:190px;max-width:100%"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="glass-card" style="padding:1rem">
+        <h5 class="section-header" style="font-size:.85rem;margin-bottom:.75rem"><span class="material-symbols-outlined" style="font-size:18px">bar_chart</span>Top 8 por Lucro (filtro atual)</h5>
+        <div style="max-height:200px">
+          <canvas id="chartMargem" style="max-height:190px;max-width:100%"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela filtrada -->
+  <div class="glass-card">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h5 class="section-header mb-0" style="font-size:.9rem"><span class="material-symbols-outlined" style="font-size:20px">table_chart</span>Resultado Detalhado</h5>
+      <span id="relTotalLabel" class="bs info" style="font-size:.75rem"></span>
+    </div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>#</th><th>Veículo</th><th>Placa</th><th>Custo Total</th><th>Valor Venda</th><th>Lucro</th><th>Margem %</th></tr></thead>
+        <tbody id="relatorioTop20"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="relPagination"></div>
+  </div>
+</div>
+
+<!-- VENDEDORES -->
+<div class="page" id="page-vendedores">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h5 class="section-header mb-0"><span class="material-symbols-outlined">badge</span>Equipe de Vendas</h5>
+    <button class="btn btn-primary" onclick="openModal('modalNovoVendedor')"><span class="material-symbols-outlined">add</span>Novo Vendedor</button>
+  </div>
+  <div class="row g-3" id="vendedoresGrid"></div>
+</div>
+
+<!-- USUÁRIOS -->
+<div class="page" id="page-usuarios">
+  <h5 class="section-header mb-4"><span class="material-symbols-outlined">group</span>Controle de Usuários</h5>
+  <div class="glass-card">
+    <div class="table-responsive"><table class="table"><thead><tr><th>Usuário</th><th>Nome</th><th>Nível</th><th>Último Acesso</th><th>Status</th><th>Ações</th></tr></thead><tbody id="usuariosTable"></tbody></table></div>
+  </div>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div class="page" id="page-configuracoes">
+  <h5 class="section-header mb-4"><span class="material-symbols-outlined">settings</span>Configurações do Sistema</h5>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="glass-card mb-4">
+        <h5 class="section-header"><span class="material-symbols-outlined">store</span>Dados da Loja</h5>
+        <div class="mb-3"><label class="form-label">Nome da Empresa</label><input class="form-control" value="Zett Motos"></div>
+        <div class="mb-3"><label class="form-label">CNPJ</label><input class="form-control" value="30.402.571/0001-13"></div>
+        <div class="mb-3"><label class="form-label">Telefone</label><input class="form-control" value="(62) 98193-8133"></div>
+        <div class="mb-3"><label class="form-label">Endereço</label><input class="form-control" value="Av. Chevalier Basilio Jafet Qd.43 Lt.02 Vila Mariana, Aparecida de Goiânia - GO"></div>
+        <button class="btn btn-primary" onclick="showToast('Configurações salvas!','success')">Salvar Configurações</button>
+      </div>
+      <div class="glass-card">
+        <h5 class="section-header"><span class="material-symbols-outlined">lock</span>Alterar Senha</h5>
+        <div class="mb-3"><label class="form-label">Senha Atual</label><input class="form-control" type="password" placeholder="••••••••"></div>
+        <div class="mb-3"><label class="form-label">Nova Senha</label><input class="form-control" type="password" placeholder="••••••••"></div>
+        <div class="mb-3"><label class="form-label">Confirmar Nova Senha</label><input class="form-control" type="password" placeholder="••••••••"></div>
+        <button class="btn btn-primary" onclick="showToast('Senha alterada!','success')">Alterar Senha</button>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="glass-card">
+        <h5 class="section-header"><span class="material-symbols-outlined">visibility_off</span>Controle de Abas do Menu</h5>
+        <p class="text-muted mb-3" style="font-size:.85rem">Ative ou desative a visibilidade das abas no menu lateral. Abas desativadas ficam ocultas para todos os usuários.</p>
+        <div id="tabsControlList"></div>
+        <button class="btn btn-primary mt-3" onclick="saveTabsConfig()">Salvar Configurações de Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ══ MODALS ══ -->
+
+<!-- Modal Boletos Dashboard -->
+<div class="modal-overlay" id="modalBoletosDetalhe">
+  <div class="modal-box modal-xl">
+    <div class="modal-header"><h5><span class="material-symbols-outlined">receipt</span><span id="modalBoletosTitle">Boletos</span></h5><button class="modal-close" onclick="closeModal('modalBoletosDetalhe')">×</button></div>
+    <div class="modal-body" style="padding:0">
+      <div class="d-flex justify-content-between align-items-center" style="padding:1rem 1.5rem;background:var(--bg);border-bottom:1px solid var(--border)">
+        <div><strong id="modalBoletosCount">0</strong> boleto(s)</div>
+        <div>Total: R$ <strong id="modalBoletosTotal">0,00</strong></div>
+      </div>
+      <div class="table-responsive"><table class="table"><thead><tr style="background:#1a1a2e"><th style="background:#1a1a2e;color:rgba(255,255,255,.7)">Cliente</th><th style="background:#1a1a2e;color:rgba(255,255,255,.7)">Nº</th><th style="background:#1a1a2e;color:rgba(255,255,255,.7)">Parcela</th><th style="background:#1a1a2e;color:rgba(255,255,255,.7)">Valor</th><th style="background:#1a1a2e;color:rgba(255,255,255,.7)">Vencimento</th><th style="background:#1a1a2e;color:rgba(255,255,255,.7)">Status</th></tr></thead><tbody id="modalBoletosBody"></tbody></table></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="navigate('boletos',document.getElementById('nav-boletos'),'Boletos','Painel financeiro');closeModal('modalBoletosDetalhe')">Ir para Boletos</button><button class="btn btn-outline" onclick="closeModal('modalBoletosDetalhe')">Fechar</button></div>
+  </div>
+</div>
+
+<!-- Modal Novo Veículo -->
+<div class="modal-overlay" id="modalNovoVeiculo">
+  <div class="modal-box">
+    <div class="modal-header"><h5><span class="material-symbols-outlined">two_wheeler</span>Cadastrar Veículo</h5><button class="modal-close" onclick="closeModal('modalNovoVeiculo')">×</button></div>
+    <div class="modal-body">
+      <div class="row g-3">
+        <div class="col-6"><label class="form-label">Modelo *</label><input class="form-control" id="nvModelo" placeholder="Ex: Honda Fan 150"></div>
+        <div class="col-6"><label class="form-label">Placa *</label><input class="form-control" id="nvPlaca" placeholder="ABC-1234"></div>
+        <div class="col-4"><label class="form-label">Ano/Mod</label><input class="form-control" id="nvAno" placeholder="2023/2024"></div>
+        <div class="col-4"><label class="form-label">Cor</label><input class="form-control" id="nvCor" placeholder="Vermelha"></div>
+        <div class="col-4"><label class="form-label">KM</label><input class="form-control" id="nvKm" placeholder="0"></div>
+        <div class="col-6"><label class="form-label">RENAVAM</label><input class="form-control" id="nvRenavam" placeholder="00000000000"></div>
+        <div class="col-6"><label class="form-label">Data de Compra</label><input class="form-control" type="date" id="nvDataCompra"></div>
+        <div class="col-6"><label class="form-label">Valor Pago (R$)</label><input class="form-control" type="number" id="nvValorPago" placeholder="0"></div>
+        <div class="col-6"><label class="form-label">Despesas (R$)</label><input class="form-control" type="number" id="nvDespesas" placeholder="0"></div>
+        <div class="col-12"><label class="form-label">Valor de Venda (R$)</label><input class="form-control" type="number" id="nvValorVenda" placeholder="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="addVeiculo()">Cadastrar Veículo</button><button class="btn btn-outline" onclick="closeModal('modalNovoVeiculo')">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Modal Nova Venda -->
+<div class="modal-overlay" id="modalNovaVenda">
+  <div class="modal-box modal-lg">
+    <div class="modal-header"><h5><span class="material-symbols-outlined">shopping_cart</span>Registrar Venda</h5><button class="modal-close" onclick="closeModal('modalNovaVenda')">×</button></div>
+    <div class="modal-body">
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label">Veículo (Estoque) *</label><select class="form-select" id="vendaVeiculo" onchange="onVendaVeiculoChange()"><option value="">Selecione um veículo...</option></select></div>
+        <div class="col-12"><label class="form-label">Cliente *</label><select class="form-select" id="vendaCliente" onchange="onVendaClienteChange()"><option value="">Selecione um cliente...</option></select></div>
+        <div class="col-6"><label class="form-label">Data da Venda</label><input class="form-control" type="date" id="vendaData"></div>
+        <div class="col-6"><label class="form-label">Valor de Venda (R$)</label><input class="form-control" type="number" id="vendaValor" placeholder="0,00"></div>
+        <div class="col-6"><label class="form-label">Valor da Entrada (R$)</label><input class="form-control" type="number" id="vendaEntrada" placeholder="0,00"></div>
+        <div class="col-6"><label class="form-label">Nº Parcelas</label><input class="form-control" type="number" id="vendaParcelas" placeholder="0" min="0"></div>
+        <div class="col-6"><label class="form-label">Entrada com Bens</label><input class="form-control" id="vendaBens" placeholder="Ex: Honda Fan 150"></div>
+        <div class="col-6"><label class="form-label">Valor dos Bens (R$)</label><input class="form-control" type="number" id="vendaBensValor" placeholder="0,00"></div>
+        <div class="col-6"><label class="form-label">Placa Bens</label><input class="form-control" id="vendaBensPlaca" placeholder="ABC-1234"></div>
+        <div class="col-6"><label class="form-label">Vendedor Responsável</label><select class="form-select" id="vendaVendedor"><option value="">Selecione...</option></select></div>
+        <div class="col-12"><label class="form-label">Forma de Pagamento</label><select class="form-select" id="vendaFormaPag"><option>À Vista</option><option>Financiado</option><option>Parcelado (Boleto/Promissória)</option><option>Consórcio</option></select></div>
+        <div class="col-12"><label class="form-label">Observações</label><textarea class="form-control" id="vendaObs" rows="2" placeholder="Observações sobre a venda..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="addVenda()">Registrar Venda</button><button class="btn btn-outline" onclick="closeModal('modalNovaVenda')">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Modal Novo Cliente -->
+<div class="modal-overlay" id="modalNovoCliente">
+  <div class="modal-box modal-lg">
+    <div class="modal-header"><h5><span class="material-symbols-outlined">person_add</span>Novo Cliente</h5><button class="modal-close" onclick="closeModal('modalNovoCliente')">×</button></div>
+    <div class="modal-body">
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label">Nome Completo *</label><input class="form-control" id="cliNome" placeholder="Nome completo do cliente"></div>
+        <div class="col-6"><label class="form-label">CPF *</label><input class="form-control" id="cliCpf" placeholder="000.000.000-00"></div>
+        <div class="col-6"><label class="form-label">RG</label><input class="form-control" id="cliRg" placeholder="0000000"></div>
+        <div class="col-6"><label class="form-label">Telefone *</label><input class="form-control" id="cliTel" placeholder="(62) 99999-0000"></div>
+        <div class="col-6"><label class="form-label">E-mail</label><input class="form-control" type="email" id="cliEmail" placeholder="email@exemplo.com"></div>
+        <div class="col-12"><label class="form-label">Endereço Completo</label><input class="form-control" id="cliEndereco" placeholder="Rua, Nº, Bairro"></div>
+        <div class="col-6"><label class="form-label">Cidade</label><input class="form-control" id="cliCidade" placeholder="Goiânia"></div>
+        <div class="col-6"><label class="form-label">Estado (UF)</label><input class="form-control" id="cliUf" placeholder="GO"></div>
+        <div class="col-6"><label class="form-label">Empresa</label><input class="form-control" id="cliEmpresa" placeholder="Nome da empresa (se aplicável)"></div>
+        <div class="col-6"><label class="form-label">Tel. Empresa</label><input class="form-control" id="cliTelEmpresa" placeholder="(62) 3000-0000"></div>
+        <div class="col-12"><label class="form-label">Como nos conheceu?</label><select class="form-select" id="cliComoConheceu"><option value="">Selecione...</option><option>Indicação</option><option>Instagram</option><option>Facebook</option><option>Google</option><option>OLX</option><option>Passou na loja</option><option>WhatsApp</option><option>Outro</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="addCliente()">Cadastrar Cliente</button><button class="btn btn-outline" onclick="closeModal('modalNovoCliente')">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Modal Novo Boleto -->
+<div class="modal-overlay" id="modalNovoBoleto">
+  <div class="modal-box">
+    <div class="modal-header"><h5><span class="material-symbols-outlined">receipt</span>Novo Boleto</h5><button class="modal-close" onclick="closeModal('modalNovoBoleto')">×</button></div>
+    <div class="modal-body">
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label">Cliente</label><select class="form-select" id="boletoCliente"></select></div>
+        <div class="col-6"><label class="form-label">Valor (R$)</label><input class="form-control" type="number" id="boletoValor" placeholder="0,00"></div>
+        <div class="col-6"><label class="form-label">Vencimento</label><input class="form-control" type="date" id="boletoVenc"></div>
+        <div class="col-6"><label class="form-label">Parcela</label><input class="form-control" id="boletoParcela" placeholder="1/12"></div>
+        <div class="col-6"><label class="form-label">Nosso Número</label><input class="form-control" id="boletoNum" placeholder="Auto-gerado"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="addBoleto()">Gerar Boleto</button><button class="btn btn-outline" onclick="closeModal('modalNovoBoleto')">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Modal Nova Promissória -->
+<div class="modal-overlay" id="modalNovaPromissoria">
+  <div class="modal-box">
+    <div class="modal-header"><h5><span class="material-symbols-outlined">receipt_long</span>Nova Promissória</h5><button class="modal-close" onclick="closeModal('modalNovaPromissoria')">×</button></div>
+    <div class="modal-body">
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label">Cliente</label><select class="form-select" id="promissoriaCliente"></select></div>
+        <div class="col-12"><label class="form-label">Veículo</label><input class="form-control" id="promissoriaVeiculo" placeholder="Descrição do veículo"></div>
+        <div class="col-6"><label class="form-label">Valor (R$)</label><input class="form-control" type="number" id="promissoriaValor"></div>
+        <div class="col-6"><label class="form-label">Vencimento</label><input class="form-control" type="date" id="promissoriaVenc"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="addPromissoria()">Criar Promissória</button><button class="btn btn-outline" onclick="closeModal('modalNovaPromissoria')">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Modal Novo Vendedor -->
+<div class="modal-overlay" id="modalNovoVendedor">
+  <div class="modal-box">
+    <div class="modal-header"><h5><span class="material-symbols-outlined">badge</span>Novo Vendedor</h5><button class="modal-close" onclick="closeModal('modalNovoVendedor')">×</button></div>
+    <div class="modal-body">
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label">Nome Completo</label><input class="form-control" id="vendedorNome" placeholder="Nome do vendedor"></div>
+        <div class="col-6"><label class="form-label">CPF</label><input class="form-control" id="vendedorCpf" placeholder="000.000.000-00"></div>
+        <div class="col-6"><label class="form-label">Telefone</label><input class="form-control" id="vendedorTel" placeholder="(62) 99999-0000"></div>
+        <div class="col-6"><label class="form-label">Meta Mensal (R$)</label><input class="form-control" type="number" id="vendedorMeta" placeholder="50000"></div>
+        <div class="col-6"><label class="form-label">Comissão (%)</label><input class="form-control" type="number" id="vendedorComissao" placeholder="2.5"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="addVendedor()">Cadastrar</button><button class="btn btn-outline" onclick="closeModal('modalNovoVendedor')">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Modal Contrato PDF -->
+<div class="modal-overlay" id="modalContrato">
+  <div class="modal-box modal-xl">
+    <div class="modal-header"><h5><span class="material-symbols-outlined">description</span>Contrato de Compra e Venda — <span id="contratoVendaId"></span></h5><button class="modal-close" onclick="closeModal('modalContrato')">×</button></div>
+    <div class="modal-body">
+      <div class="contract-preview" id="contratoPreview"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="imprimirContrato()"><span class="material-symbols-outlined">print</span>Imprimir / Salvar PDF</button>
+      <button class="btn btn-outline" onclick="closeModal('modalContrato')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="material-symbols-outlined" id="toastIcon">check_circle</span><span id="toastMsg"></span></div>
+
+<script>
+// ══════════════════════════════════════════════
+// DADOS BASE
+// ══════════════════════════════════════════════
+let estoqueAtual = [
+  {placa:"RCF-3J56",moto:"Honda CG 160 Start",ano:"2021/2022",cor:"Azul",renavam:"1234567890",km:"12.000",dtCompra:"15/01/2026",pago:10500,desp:1200,soma:11700,venda:15900,status:"Disponível"},
+  {placa:"SCR-8E88",moto:"Triumph Trident",ano:"2023/2024",cor:"Preta",renavam:"0987654321",km:"3.500",dtCompra:"20/02/2026",pago:32000,desp:800,soma:32800,venda:43000,status:"Disponível"},
+  {placa:"SCL-2G06",moto:"Honda CB300F Twister Abs",ano:"2023",cor:"Vermelha",renavam:"1122334455",km:"8.200",dtCompra:"10/03/2026",pago:19000,desp:500,soma:19500,venda:22000,status:"Disponível"},
+  {placa:"FPD-8G10",moto:"Kawasaki Z1000",ano:"2014/2015",cor:"Preta",renavam:"5544332211",km:"28.000",dtCompra:"05/03/2026",pago:16000,desp:700,soma:16700,venda:20000,status:"Reservada"},
+  {placa:"OOF-9I64",moto:"Honda Biz 125 Ex",ano:"2014",cor:"Branca",renavam:"6677889900",km:"15.000",dtCompra:"18/03/2026",pago:11000,desp:900,soma:11900,venda:14900,status:"Disponível"},
+  {placa:"RBO-1A23",moto:"Yamaha Factor 150 Ed",ano:"2022",cor:"Vermelha",renavam:"9988776655",km:"6.000",dtCompra:"01/03/2026",pago:8500,desp:600,soma:9100,venda:12000,status:"Disponível"},
+  {placa:"SCK-4D77",moto:"Honda Bros 160 Esdd",ano:"2021",cor:"Preta",renavam:"1234500001",km:"9.800",dtCompra:"22/02/2026",pago:9800,desp:1100,soma:10900,venda:14500,status:"Disponível"},
+  {placa:"PRV-9J12",moto:"Yamaha Crosser 150",ano:"2022",cor:"Azul",renavam:"9988700001",km:"11.200",dtCompra:"28/02/2026",pago:11500,desp:850,soma:12350,venda:16800,status:"Disponível"},
+];
+
+let vendasHistorico = [
+  {id:"V001",data:"25/03/2026",placa:"XRE-3J18",moto:"Honda Xre 300 Sahara Adv",cliente:"Alderones Pereira do Nascimento Alves",soma:16500,venda:20000,entrada:5000,parcelas:12,formaPag:"Parcelado (Boleto/Promissória)",vendedor:"João Pedro Alves"},
+  {id:"V002",data:"18/03/2026",placa:"YXT-6K22",moto:"Yamaha Xt 660r",cliente:"Marcilei Rosa Silva",soma:21000,venda:29000,entrada:8000,parcelas:24,formaPag:"Parcelado (Boleto/Promissória)",vendedor:"Maria Fernanda Costa"},
+  {id:"V003",data:"16/03/2026",placa:"MT9-1A77",moto:"Yamaha MT-09",cliente:"Yago Cândido Machado",soma:16200,venda:19900,entrada:5000,parcelas:18,formaPag:"Financiado",vendedor:"João Pedro Alves"},
+  {id:"V004",data:"16/03/2026",placa:"CGT-2B33",moto:"Honda CG 160 Titan Ex",cliente:"Yago Cândido Machado",soma:12500,venda:16000,entrada:3000,parcelas:12,formaPag:"Parcelado (Boleto/Promissória)",vendedor:"Lucas Rodrigues"},
+  {id:"V005",data:"13/03/2026",placa:"GMC-0X11",moto:"GM Chevrolet Ecosport",cliente:"Yago Cândido Machado",soma:42000,venda:55000,entrada:15000,parcelas:24,formaPag:"Financiado",vendedor:"Maria Fernanda Costa"},
+  {id:"V006",data:"08/03/2026",placa:"FAN-7H44",moto:"Honda Fan 160",cliente:"Roberta Lima Santos",soma:11500,venda:15500,entrada:3000,parcelas:12,formaPag:"Parcelado (Boleto/Promissória)",vendedor:"João Pedro Alves"},
+  {id:"V007",data:"02/03/2026",placa:"BIZ-4G99",moto:"Honda Biz 125 Ex",cliente:"Carlos Eduardo Mendes",soma:9800,venda:13500,entrada:2500,parcelas:12,formaPag:"Parcelado (Boleto/Promissória)",vendedor:"Lucas Rodrigues"},
+  {id:"V008",data:"24/02/2026",placa:"FZR-3K71",moto:"Yamaha Fazer 250",cliente:"Patrícia Oliveira Costa",soma:14200,venda:19000,entrada:5000,parcelas:18,formaPag:"Parcelado (Boleto/Promissória)",vendedor:"João Pedro Alves"},
+  {id:"V009",data:"18/02/2026",placa:"CBR-1L55",moto:"Honda CB 300R",cliente:"Fernando Alves Barbosa",soma:8700,venda:13000,entrada:3000,parcelas:12,formaPag:"Financiado",vendedor:"Maria Fernanda Costa"},
+  {id:"V010",data:"10/02/2026",placa:"TIT-2M88",moto:"Honda Titan 160",cliente:"Andressa Moreira",soma:12900,venda:17500,entrada:3500,parcelas:18,formaPag:"Parcelado (Boleto/Promissória)",vendedor:"Lucas Rodrigues"},
+];
+
+let clientesLista = [
+  {nome:"Alderones Pereira do Nascimento Alves",cpf:"123.456.789-01",rg:"1234567",tel:"(62) 99123-4567",email:"alderones@email.com",endereco:"Rua das Flores, 123, Setor Central",cidade:"Goiânia",uf:"GO",empresa:"Autônomo",telEmpresa:"",comoConheceu:"Indicação",compras:1,ultima:"25/03/2026"},
+  {nome:"Marcilei Rosa Silva",cpf:"234.567.890-12",rg:"2345678",tel:"(62) 98234-5678",email:"marcilei@email.com",endereco:"Av. Brasil, 456, Jardim América",cidade:"Aparecida de Goiânia",uf:"GO",empresa:"",telEmpresa:"",comoConheceu:"Instagram",compras:1,ultima:"18/03/2026"},
+  {nome:"Yago Cândido Machado",cpf:"345.678.901-23",rg:"3456789",tel:"(62) 97345-6789",email:"yago@email.com",endereco:"Rua Goiás, 789, Setor Sul",cidade:"Goiânia",uf:"GO",empresa:"YM Transportes",telEmpresa:"(62) 3123-4567",comoConheceu:"Google",compras:3,ultima:"16/03/2026"},
+  {nome:"Roberta Lima Santos",cpf:"456.789.012-34",rg:"4567890",tel:"(64) 99456-7890",email:"roberta@email.com",endereco:"Rua Principal, 321, Centro",cidade:"Catalão",uf:"GO",empresa:"",telEmpresa:"",comoConheceu:"Indicação",compras:1,ultima:"08/03/2026"},
+  {nome:"Carlos Eduardo Mendes",cpf:"567.890.123-45",rg:"5678901",tel:"(62) 98567-8901",email:"carlos@email.com",endereco:"Av. das Acácias, 654, Parque Amazônia",cidade:"Goiânia",uf:"GO",empresa:"",telEmpresa:"",comoConheceu:"OLX",compras:2,ultima:"02/03/2026"},
+  {nome:"Patrícia Oliveira Costa",cpf:"678.901.234-56",rg:"6789012",tel:"(62) 97678-9012",email:"patricia@email.com",endereco:"Rua das Palmeiras, 987, Vila Nova",cidade:"Goiânia",uf:"GO",empresa:"",telEmpresa:"",comoConheceu:"Instagram",compras:1,ultima:"24/02/2026"},
+  {nome:"Fernando Alves Barbosa",cpf:"789.012.345-67",rg:"7890123",tel:"(62) 96789-0123",email:"fernando@email.com",endereco:"Rua XV de Novembro, 147, Centro",cidade:"Senador Canedo",uf:"GO",empresa:"Barbosa & CIA",telEmpresa:"(62) 3456-7890",comoConheceu:"Facebook",compras:1,ultima:"18/02/2026"},
+  {nome:"Andressa Moreira Pires",cpf:"890.123.456-78",rg:"8901234",tel:"(62) 95890-1234",email:"andressa@email.com",endereco:"Av. Perimetral, 258, Residencial",cidade:"Goiânia",uf:"GO",empresa:"",telEmpresa:"",comoConheceu:"Passou na loja",compras:2,ultima:"10/02/2026"},
+  {nome:"José Ricardo Ferreira",cpf:"901.234.567-89",rg:"9012345",tel:"(62) 94901-2345",email:"josericardo@email.com",endereco:"Rua Anápolis, 369, Setor Norte",cidade:"Goianira",uf:"GO",empresa:"",telEmpresa:"",comoConheceu:"WhatsApp",compras:1,ultima:"05/02/2026"},
+  {nome:"Luciana Souza Brandão",cpf:"012.345.678-90",rg:"0123456",tel:"(62) 93012-3456",email:"luciana@email.com",endereco:"Rua das Mangueiras, 741, Jardim Bela Vista",cidade:"Goiânia",uf:"GO",empresa:"Brandão ME",telEmpresa:"(62) 3789-0123",comoConheceu:"Google",compras:3,ultima:"28/01/2026"},
+  {nome:"Renato Cardoso Lima",cpf:"111.222.333-44",rg:"1112223",tel:"(62) 92111-2233",email:"renato@email.com",endereco:"Av. T-1, 852, Setor Bueno",cidade:"Goiânia",uf:"GO",empresa:"",telEmpresa:"",comoConheceu:"Indicação",compras:2,ultima:"20/01/2026"},
+  {nome:"Simone Freitas Rocha",cpf:"222.333.444-55",rg:"2223334",tel:"(62) 91222-3344",email:"simone@email.com",endereco:"Rua 44, 963, Vila Pedroso",cidade:"Goiânia",uf:"GO",empresa:"",telEmpresa:"",comoConheceu:"Instagram",compras:1,ultima:"15/01/2026"},
+  {nome:"Marcos Vinicius Teles",cpf:"333.444.555-66",rg:"3334445",tel:"(62) 90333-4455",email:"marcos@email.com",endereco:"Rua Nerópolis, 159, Centro",cidade:"Nerópolis",uf:"GO",empresa:"",telEmpresa:"",comoConheceu:"Facebook",compras:1,ultima:"10/01/2026"},
+  {nome:"Gabriela Nascimento Pinto",cpf:"444.555.666-77",rg:"4445556",tel:"(62) 99444-5566",email:"gabriela@email.com",endereco:"Av. Rio Verde, 357, Parque Flamboyant",cidade:"Goiânia",uf:"GO",empresa:"",telEmpresa:"",comoConheceu:"Google",compras:2,ultima:"05/01/2026"},
+  {nome:"Alexandre Duarte Cunha",cpf:"555.666.777-88",rg:"5556667",tel:"(62) 98555-6677",email:"alexandre@email.com",endereco:"Rua Anápolis, 753, Área Rural",cidade:"Hidrolândia",uf:"GO",empresa:"Cunha Agro",telEmpresa:"(64) 3111-2222",comoConheceu:"Indicação",compras:1,ultima:"28/12/2025"},
+];
+
+let boletosFicticios = [
+  {cliente:"Alderones Pereira",num:"00001/2026",parcela:"1/12",valor:"1.666,67",venc:"25/04/2026",status:"pendente",dias:0},
+  {cliente:"Marcilei Rosa Silva",num:"00002/2026",parcela:"1/24",valor:"1.208,33",venc:"18/04/2026",status:"pendente",dias:0},
+  {cliente:"Yago Cândido Machado",num:"00003/2026",parcela:"1/18",valor:"888,89",venc:"16/04/2026",status:"pendente",dias:0},
+  {cliente:"Carlos Eduardo Mendes",num:"00005/2026",parcela:"1/12",valor:"1.125,00",venc:"02/04/2026",status:"pendente",dias:0},
+  {cliente:"Patrícia Oliveira Costa",num:"00006/2026",parcela:"1/6",valor:"3.166,67",venc:"24/03/2026",status:"vencido",dias:6},
+  {cliente:"Fernando Alves Barbosa",num:"00007/2026",parcela:"1/12",valor:"1.083,33",venc:"18/03/2026",status:"vencido",dias:12},
+  {cliente:"Andressa Moreira Pires",num:"00008/2026",parcela:"1/24",valor:"729,17",venc:"10/02/2026",status:"pago",dias:0},
+  {cliente:"José Ricardo Ferreira",num:"00010/2026",parcela:"1/6",valor:"2.166,67",venc:"05/03/2026",status:"pago",dias:0},
+  {cliente:"Luciana Souza Brandão",num:"00011/2026",parcela:"3/12",valor:"1.458,33",venc:"28/03/2026",status:"vencido",dias:2},
+  {cliente:"Renato Cardoso Lima",num:"00012/2026",parcela:"2/18",valor:"972,22",venc:"20/04/2026",status:"pendente",dias:0},
+];
+
+let promissoriasFicticias = [
+  {cliente:"Alderones Pereira",veiculo:"Honda Xre 300",valor:"R$ 5.000,00",venc:"25/06/2026",status:"pendente"},
+  {cliente:"Marcilei Rosa Silva",veiculo:"Yamaha Xt 660r",valor:"R$ 8.000,00",venc:"18/09/2026",status:"pendente"},
+  {cliente:"Carlos Eduardo Mendes",veiculo:"Honda Biz 125",valor:"R$ 2.500,00",venc:"02/05/2026",status:"pendente"},
+  {cliente:"Patrícia Oliveira Costa",veiculo:"Yamaha Fazer 250",valor:"R$ 4.000,00",venc:"24/03/2026",status:"vencida"},
+  {cliente:"Luciana Souza Brandão",veiculo:"Honda Fan 160",valor:"R$ 3.000,00",venc:"28/02/2026",status:"paga"},
+];
+
+let vendedoresLista = [
+  {nome:"João Pedro Alves",cpf:"111.111.111-11",tel:"(62) 99001-1111",meta:80000,comissao:2.5,vendas:5,faturamento:139900,foto:"JP"},
+  {nome:"Maria Fernanda Costa",cpf:"222.222.222-22",tel:"(62) 99002-2222",meta:60000,comissao:2.0,vendas:3,faturamento:74900,foto:"MF"},
+  {nome:"Lucas Rodrigues",cpf:"333.333.333-33",tel:"(62) 99003-3333",meta:50000,comissao:2.5,vendas:2,faturamento:65000,foto:"LR"},
+];
+
+let usuariosLista = [
+  {usuario:"admin",nome:"Administrador",nivel:"Administrador",acesso:"30/03/2026 09:45",status:"Ativo"},
+  {usuario:"joao.pedro",nome:"João Pedro Alves",nivel:"Vendedor",acesso:"30/03/2026 08:30",status:"Ativo"},
+  {usuario:"maria.fernanda",nome:"Maria Fernanda Costa",nivel:"Vendedor",acesso:"29/03/2026 17:20",status:"Ativo"},
+  {usuario:"gerente",nome:"Carlos Gerente",nivel:"Gerente",acesso:"28/03/2026 16:00",status:"Ativo"},
+];
+
+// Tabs config: which nav items are toggle-able and their current state
+const tabsConfig = [
+  {id:"nav-compras",name:"Compras",icon:"add_shopping_cart",desc:"Registro de compras de veículos",active:false},
+  {id:"nav-consignacao",name:"Consignação",icon:"handshake",desc:"Gestão de consignações",active:false},
+  {id:"nav-oficina",name:"Oficina",icon:"build",desc:"Ordens de serviço e manutenção",active:false},
+  {id:"nav-anuncios",name:"Anúncios",icon:"storefront",desc:"Publicação em marketplaces",active:false},
+  {id:"nav-marketplace",name:"Config Marketplaces",icon:"settings_input_composite",desc:"Configuração de marketplaces",active:false},
+  {id:"nav-investidores",name:"Investidores",icon:"account_balance",desc:"Gestão de investidores",active:false},
+  {id:"nav-mecanicos",name:"Mecânicos",icon:"engineering",desc:"Equipe de mecânicos",active:false},
+  {id:"nav-financeiro",name:"Menu Financeiro",icon:"monitoring",desc:"Painel avançado de finanças",active:false},
+];
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let sidebarCollapsed=false;
+let estoqueFiltered=[...estoqueAtual];
+let vendasFiltered=[...vendasHistorico];
+let clientesFiltered=[...clientesLista];
+let currentBoletoFilter='todos';
+const PER_PAGE=10;
+let estoquePage=1,vendasPage=1,clientesPage=1;
+
+// ══════════════════════════════════════════════
+// LOGIN / LOGOUT
+// ══════════════════════════════════════════════
+function doLogin(){
+  const u=document.getElementById('loginUser').value;
+  const p=document.getElementById('loginPass').value;
+  if((u==='admin'&&p==='zett2024')||(u==='gerente'&&p==='gerente123')||(u==='joao.pedro'&&p==='vendedor123')){
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('demoBanner').style.display='block';
+    document.getElementById('mainContent').style.paddingTop='120px';
+    document.getElementById('topbar').style.top='32px';
+    initApp();
+    showToast('Bem-vindo ao Sistema Zett Motos!','success');
+  } else { showToast('Usuário ou senha incorretos!','error'); }
+}
+function doLogout(){ location.reload(); }
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+function initApp(){
+  renderDashboard();
+  renderEstoque();
+  renderVendas();
+  renderClientes();
+  renderBoletos('todos');
+  renderPromissorias();
+  renderRelatorios();
+  renderVendedores();
+  renderUsuarios();
+  renderTabsControl();
+  populateSelects();
+  document.getElementById('kpiClientesQtd').textContent=clientesLista.length;
+  document.getElementById('kpiEstoqueQtd').textContent=estoqueAtual.filter(v=>v.status==='Disponível').length;
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function navigate(page,btn,title,sub){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg=document.getElementById('page-'+page);
+  if(pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('pageTitle').textContent=title||'';
+  document.getElementById('pageSubtitle').textContent=sub||'';
+  closeMobile();
+  if(page==='relatorios') setTimeout(renderRelatorios,100);
+}
+
+// ══════════════════════════════════════════════
+// SIDEBAR
+// ══════════════════════════════════════════════
+function toggleSidebar(){
+  sidebarCollapsed=!sidebarCollapsed;
+  const sb=document.getElementById('sidebar');
+  const tb=document.getElementById('topbar');
+  const mc=document.getElementById('mainContent');
+  sb.classList.toggle('collapsed',sidebarCollapsed);
+  tb.classList.toggle('collapsed',sidebarCollapsed);
+  mc.classList.toggle('collapsed',sidebarCollapsed);
+}
+function toggleMobile(){
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+function closeMobile(){
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+
+// ══════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});});
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  const icons={success:'check_circle',error:'error',info:'info'};
+  document.getElementById('toastMsg').textContent=msg;
+  document.getElementById('toastIcon').textContent=icons[type]||'info';
+  t.className='toast '+type+' show';
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════
+function renderDashboard(){
+  const tb=document.getElementById('estoqueTableDash');
+  if(tb){tb.innerHTML='';estoqueAtual.slice(0,5).forEach(v=>{tb.innerHTML+=`<tr><td><strong>${v.placa}</strong></td><td>${v.moto}</td><td>${v.ano}</td><td>R$ ${fmtNum(v.venda)}</td></tr>`;});}
+  const vb=document.getElementById('vendasTableDash');
+  if(vb){vb.innerHTML='';vendasHistorico.slice(0,5).forEach(v=>{vb.innerHTML+=`<tr><td>${v.data}</td><td>${v.cliente.split(' ').slice(0,2).join(' ')}</td><td>${v.moto}</td><td><strong>R$ ${fmtNum(v.venda)}</strong></td></tr>`;});}
+  setTimeout(()=>{
+    const ctx=document.getElementById('chartVendas');
+    if(ctx&&!ctx._chartInstance){ctx._chartInstance=new Chart(ctx,{type:'bar',data:{labels:['Out/25','Nov/25','Dez/25','Jan/26','Fev/26','Mar/26'],datasets:[{label:'Faturamento (R$)',data:[52000,38000,71000,29000,47900,139900],backgroundColor:'rgba(227,27,35,0.7)',borderColor:'rgba(227,27,35,1)',borderWidth:1,borderRadius:10}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'R$ '+v.toLocaleString('pt-BR')}}}}});}
+  },300);
+}
+
+// ══════════════════════════════════════════════
+// ESTOQUE
+// ══════════════════════════════════════════════
+function renderEstoque(page=1){
+  estoquePage=page;
+  const tb=document.getElementById('estoqueTable');
+  const start=(page-1)*PER_PAGE;
+  const data=estoqueFiltered.slice(start,start+PER_PAGE);
+  tb.innerHTML='';
+  if(!data.length){tb.innerHTML='<tr><td colspan="9" class="text-center" style="padding:2rem;color:var(--text-muted)">Nenhum veículo encontrado</td></tr>';return;}
+  data.forEach(v=>{
+    const marg=v.venda>0?((( v.venda-v.soma)/v.venda)*100).toFixed(1):'0';
+    tb.innerHTML+=`<tr>
+      <td><strong>${v.placa}</strong></td><td>${v.moto}</td><td>${v.ano}</td><td>${v.cor||'-'}</td>
+      <td>R$ ${fmtNum(v.soma)}</td>
+      <td style="color:var(--success);font-weight:700">R$ ${fmtNum(v.venda)}</td>
+      <td><span class="bs ${parseFloat(marg)>20?'ok':parseFloat(marg)>10?'warn':'err'}">${marg}%</span></td>
+      <td><span class="bs ${v.status==='Disponível'?'ok':'info'}">${v.status}</span></td>
+      <td><div class="d-flex gap-2">
+        <button class="btn btn-sm" style="background:var(--success-soft);color:var(--success)" onclick="prepVenda('${v.placa}')" title="Vender">💰 Vender</button>
+        <button class="btn btn-sm btn-outline" onclick="removeEstoque('${v.placa}')" style="color:var(--danger);border-color:var(--danger)" title="Remover">🗑</button>
+      </div></td>
+    </tr>`;
+  });
+  renderPagination('estoquePagination',estoqueFiltered.length,page,'renderEstoque');
+}
+function filterEstoque(){
+  const q=(document.getElementById('searchEstoque').value||'').toLowerCase();
+  const marca=(document.getElementById('filterMarca').value||'').toLowerCase();
+  const status=document.getElementById('filterStatus').value||'';
+  estoqueFiltered=estoqueAtual.filter(v=>{
+    const qok=!q||(v.moto.toLowerCase().includes(q)||v.placa.toLowerCase().includes(q));
+    const mok=!marca||v.moto.toLowerCase().includes(marca);
+    const sok=!status||v.status===status;
+    return qok&&mok&&sok;
+  });
+  renderEstoque(1);
+}
+function addVeiculo(){
+  const m=document.getElementById('nvModelo').value;
+  const p=document.getElementById('nvPlaca').value;
+  if(!m||!p){showToast('Preencha modelo e placa!','error');return;}
+  estoqueAtual.unshift({placa:p.toUpperCase(),moto:m,ano:document.getElementById('nvAno').value||'-',cor:document.getElementById('nvCor').value||'-',km:document.getElementById('nvKm').value||'0',renavam:document.getElementById('nvRenavam').value||'-',dtCompra:document.getElementById('nvDataCompra').value?new Date(document.getElementById('nvDataCompra').value+'T00:00').toLocaleDateString('pt-BR'):new Date().toLocaleDateString('pt-BR'),pago:parseFloat(document.getElementById('nvValorPago').value)||0,desp:parseFloat(document.getElementById('nvDespesas').value)||0,soma:(parseFloat(document.getElementById('nvValorPago').value)||0)+(parseFloat(document.getElementById('nvDespesas').value)||0),venda:parseFloat(document.getElementById('nvValorVenda').value)||0,status:'Disponível'});
+  estoqueFiltered=[...estoqueAtual];
+  renderEstoque();renderDashboard();populateSelects();
+  closeModal('modalNovoVeiculo');
+  showToast('Veículo cadastrado com sucesso!','success');
+  ['nvModelo','nvPlaca','nvAno','nvCor','nvKm','nvRenavam','nvValorPago','nvDespesas','nvValorVenda'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('kpiEstoqueQtd').textContent=estoqueAtual.filter(v=>v.status==='Disponível').length;
+}
+function removeEstoque(placa){
+  if(confirm('Remover '+placa+' do estoque?')){
+    estoqueAtual=estoqueAtual.filter(v=>v.placa!==placa);
+    estoqueFiltered=[...estoqueAtual];
+    renderEstoque();renderDashboard();populateSelects();
+    document.getElementById('kpiEstoqueQtd').textContent=estoqueAtual.filter(v=>v.status==='Disponível').length;
+    showToast('Veículo removido','info');
+  }
+}
+function prepVenda(placa){
+  populateSelects();
+  openModal('modalNovaVenda');
+  setTimeout(()=>{
+    const sel=document.getElementById('vendaVeiculo');
+    sel.value=placa;
+    const v=estoqueAtual.find(x=>x.placa===placa);
+    if(v) document.getElementById('vendaValor').value=v.venda;
+  },100);
+}
+
+// ══════════════════════════════════════════════
+// VENDAS
+// ══════════════════════════════════════════════
+function renderVendas(page=1){
+  vendasPage=page;
+  const tb=document.getElementById('vendasTable');
+  const fat=vendasHistorico.reduce((s,v)=>s+v.venda,0);
+  const lucro=vendasHistorico.reduce((s,v)=>s+(v.venda-v.soma),0);
+  document.getElementById('kpiTotalVendas').textContent=vendasHistorico.length;
+  document.getElementById('kpiFaturamento').textContent='R$ '+fmtNum(fat);
+  document.getElementById('kpiLucro').textContent='R$ '+fmtNum(lucro);
+  document.getElementById('kpiTicket').textContent='R$ '+fmtNum(fat/vendasHistorico.length);
+  const start=(page-1)*PER_PAGE;
+  const data=vendasFiltered.slice(start,start+PER_PAGE);
+  tb.innerHTML='';
+  if(!data.length){tb.innerHTML='<tr><td colspan="9" class="text-center" style="padding:2rem;color:var(--text-muted)">Nenhuma venda encontrada</td></tr>';return;}
+  data.forEach(v=>{
+    const lucroV=v.venda-v.soma;
+    const marg=((lucroV/v.venda)*100).toFixed(1);
+    tb.innerHTML+=`<tr>
+      <td>${v.data}</td><td><strong>${v.placa}</strong></td><td>${v.moto}</td>
+      <td>${v.cliente.split(' ').slice(0,2).join(' ')}</td>
+      <td>R$ ${fmtNum(v.soma)}</td>
+      <td style="color:var(--success);font-weight:700">R$ ${fmtNum(v.venda)}</td>
+      <td><span class="bs ok">R$ ${fmtNum(lucroV)}</span></td>
+      <td><span class="bs ${parseFloat(marg)>20?'ok':parseFloat(marg)>10?'warn':'err'}">${marg}%</span></td>
+      <td><button class="btn btn-sm btn-primary" onclick="gerarContrato('${v.id}')"><span class="material-symbols-outlined" style="font-size:16px">description</span>Contrato</button></td>
+    </tr>`;
+  });
+  renderPagination('vendasPagination',vendasFiltered.length,page,'renderVendas');
+}
+function filterVendas(){
+  const q=(document.getElementById('searchVendas').value||'').toLowerCase();
+  vendasFiltered=vendasHistorico.filter(v=>!q||(v.moto.toLowerCase().includes(q)||v.cliente.toLowerCase().includes(q)||v.placa.toLowerCase().includes(q)));
+  renderVendas(1);
+}
+function openNovaVendaModal(){populateSelects();openModal('modalNovaVenda');}
+function onVendaVeiculoChange(){
+  const placa=document.getElementById('vendaVeiculo').value;
+  const v=estoqueAtual.find(x=>x.placa===placa);
+  if(v) document.getElementById('vendaValor').value=v.venda;
+}
+function onVendaClienteChange(){}
+function addVenda(){
+  const vid=document.getElementById('vendaVeiculo').value;
+  const cid=document.getElementById('vendaCliente').value;
+  const val=parseFloat(document.getElementById('vendaValor').value)||0;
+  if(!val){showToast('Informe o valor de venda!','error');return;}
+  const v=estoqueAtual.find(x=>x.placa===vid)||{moto:'Veículo',placa:vid||'N/A',soma:0};
+  const novaVenda={
+    id:'V'+(vendasHistorico.length+1).toString().padStart(3,'0'),
+    data:document.getElementById('vendaData').value?new Date(document.getElementById('vendaData').value+'T00:00').toLocaleDateString('pt-BR'):new Date().toLocaleDateString('pt-BR'),
+    placa:v.placa,moto:v.moto,cliente:cid||'Cliente Avulso',soma:v.soma,venda:val,
+    entrada:parseFloat(document.getElementById('vendaEntrada').value)||0,
+    parcelas:parseInt(document.getElementById('vendaParcelas').value)||0,
+    formaPag:document.getElementById('vendaFormaPag').value,
+    vendedor:document.getElementById('vendaVendedor').value||'',
+    bens:document.getElementById('vendaBens').value,
+    bensValor:parseFloat(document.getElementById('vendaBensValor').value)||0,
+    bensPlaca:document.getElementById('vendaBensPlaca').value,
+    obs:document.getElementById('vendaObs').value,
+  };
+  vendasHistorico.unshift(novaVenda);
+  vendasFiltered=[...vendasHistorico];
+  if(vid){estoqueAtual=estoqueAtual.filter(x=>x.placa!==vid);estoqueFiltered=[...estoqueAtual];}
+  renderVendas();renderEstoque();renderDashboard();populateSelects();
+  closeModal('modalNovaVenda');
+  showToast('Venda registrada com sucesso!','success');
+  document.getElementById('kpiEstoqueQtd').textContent=estoqueAtual.filter(v=>v.status==='Disponível').length;
+  // Ask to generate contract
+  setTimeout(()=>{if(confirm('Deseja gerar o contrato de venda agora?')) gerarContrato(novaVenda.id);},500);
+}
+
+// ══════════════════════════════════════════════
+// CLIENTES
+// ══════════════════════════════════════════════
+function renderClientes(page=1){
+  clientesPage=page;
+  const tb=document.getElementById('clientesTable');
+  const start=(page-1)*PER_PAGE;
+  const data=clientesFiltered.slice(start,start+PER_PAGE);
+  tb.innerHTML='';
+  data.forEach(c=>{
+    const ini=c.nome.split(' ').map(x=>x[0]).slice(0,2).join('');
+    tb.innerHTML+=`<tr>
+      <td><div class="d-flex align-items-center gap-2"><div class="av" style="background:var(--primary-soft);color:var(--primary)">${ini}</div><strong>${c.nome}</strong></div></td>
+      <td><small>${c.cpf}</small></td>
+      <td><small>${c.rg||'-'}</small></td>
+      <td>${c.tel}</td>
+      <td><small>${c.endereco||'-'}</small></td>
+      <td>${c.cidade} - ${c.uf}</td>
+      <td><small>${c.empresa||'-'}</small></td>
+      <td><span class="bs ${c.compras>2?'ok':c.compras>1?'warn':'muted'}">${c.compras}x</span></td>
+      <td><div class="d-flex gap-2">
+        <button class="btn btn-sm btn-outline" onclick="showToast('${c.nome.split(' ')[0]}: ${c.tel}','info')">📞</button>
+        <button class="btn btn-sm btn-outline" onclick="editarCliente('${c.cpf}')">✏️</button>
+      </div></td>
+    </tr>`;
+  });
+  renderPagination('clientesPagination',clientesFiltered.length,page,'renderClientes');
+  document.getElementById('kpiClientesQtd').textContent=clientesLista.length;
+}
+function filterClientes(){
+  const q=(document.getElementById('searchClientes').value||'').toLowerCase();
+  clientesFiltered=clientesLista.filter(c=>!q||(c.nome.toLowerCase().includes(q)||c.cpf.includes(q)||c.tel.includes(q)));
+  renderClientes(1);
+}
+function addCliente(){
+  const nome=document.getElementById('cliNome').value;
+  if(!nome){showToast('Informe o nome!','error');return;}
+  clientesLista.unshift({nome,cpf:document.getElementById('cliCpf').value||'-',rg:document.getElementById('cliRg').value||'-',tel:document.getElementById('cliTel').value||'-',email:document.getElementById('cliEmail').value||'',endereco:document.getElementById('cliEndereco').value||'',cidade:document.getElementById('cliCidade').value||'Goiânia',uf:document.getElementById('cliUf').value||'GO',empresa:document.getElementById('cliEmpresa').value||'',telEmpresa:document.getElementById('cliTelEmpresa').value||'',comoConheceu:document.getElementById('cliComoConheceu').value||'',compras:0,ultima:'-'});
+  clientesFiltered=[...clientesLista];
+  renderClientes();populateSelects();
+  closeModal('modalNovoCliente');
+  showToast('Cliente cadastrado!','success');
+  ['cliNome','cliCpf','cliRg','cliTel','cliEmail','cliEndereco','cliCidade','cliUf','cliEmpresa','cliTelEmpresa'].forEach(id=>document.getElementById(id).value='');
+}
+function editarCliente(cpf){ showToast('Função de edição em desenvolvimento','info'); }
+
+// ══════════════════════════════════════════════
+// BOLETOS
+// ══════════════════════════════════════════════
+function renderBoletos(filter='todos'){
+  currentBoletoFilter=filter;
+  const tb=document.getElementById('boletosTable');
+  const data=filter==='todos'?boletosFicticios:boletosFicticios.filter(b=>b.status===filter);
+  tb.innerHTML='';
+  data.forEach(b=>{
+    const stClass={pendente:'warn',vencido:'err',pago:'ok'}[b.status]||'muted';
+    tb.innerHTML+=`<tr>
+      <td><strong>${b.cliente}</strong></td>
+      <td><code style="font-size:.8rem">${b.num}</code></td>
+      <td><span class="bs info">${b.parcela}</span></td>
+      <td><strong>R$ ${b.valor}</strong></td>
+      <td>${b.venc}</td>
+      <td><span class="bs ${stClass}">${{pendente:'Pendente',vencido:'Vencido',pago:'Pago'}[b.status]||b.status}</span></td>
+      <td>${b.dias>0?`<span style="color:var(--danger);font-weight:700">${b.dias}d</span>`:'<span class="text-muted">-</span>'}</td>
+      <td><div class="d-flex gap-2">
+        ${b.status!=='pago'?`<button class="btn btn-sm" style="background:var(--success-soft);color:var(--success)" onclick="marcarBoletoPago('${b.num}')">✓ Pago</button>`:''}
+        <button class="btn btn-sm btn-outline" onclick="showToast('Boleto ${b.num}','info')">👁</button>
+      </div></td>
+    </tr>`;
+  });
+  if(!data.length) tb.innerHTML='<tr><td colspan="8" class="text-center" style="padding:2rem;color:var(--text-muted)">Nenhum boleto</td></tr>';
+}
+function filterBoletos(f){renderBoletos(f);}
+function marcarBoletoPago(num){const b=boletosFicticios.find(x=>x.num===num);if(b){b.status='pago';b.dias=0;renderBoletos(currentBoletoFilter);showToast('Boleto marcado como pago!','success');}}
+function addBoleto(){
+  const val=document.getElementById('boletoValor').value;
+  const venc=document.getElementById('boletoVenc').value;
+  if(!val||!venc){showToast('Preencha valor e vencimento!','error');return;}
+  const num='0'+(boletosFicticios.length+1).toString().padStart(4,'0')+'/2026';
+  const vencFmt=new Date(venc+'T00:00').toLocaleDateString('pt-BR');
+  const hoje=new Date();const v=new Date(venc+'T00:00');
+  const dias=v<hoje?Math.floor((hoje-v)/86400000):0;
+  boletosFicticios.push({cliente:document.getElementById('boletoCliente').value||'Cliente',num,parcela:document.getElementById('boletoParcela').value||'1/1',valor:parseFloat(val).toLocaleString('pt-BR',{minimumFractionDigits:2}),venc:vencFmt,status:dias>0?'vencido':'pendente',dias});
+  renderBoletos(currentBoletoFilter);closeModal('modalNovoBoleto');showToast('Boleto gerado!','success');
+}
+
+// Modal boletos dashboard
+function openBoletosModal(tipo){
+  const titles={total:'Total em Aberto',vencer:'A Vencer no Mês',vencidos:'Boletos Vencidos',pagos:'Recebidos no Mês',receber:'A Receber (Em Dia)',['30dias']:'A Receber em 30 Dias'};
+  document.getElementById('modalBoletosTitle').textContent=titles[tipo]||'Boletos';
+  const f={total:'todos',vencer:'pendente',vencidos:'vencido',pagos:'pago',receber:'pendente',['30dias']:'pendente'}[tipo]||'todos';
+  const data=boletosFicticios.filter(b=>f==='todos'||b.status===f);
+  const total=data.reduce((s,b)=>s+parseFloat((b.valor||'0').replace(/\./g,'').replace(',','.')),0);
+  document.getElementById('modalBoletosCount').textContent=data.length;
+  document.getElementById('modalBoletosTotal').textContent=fmtNum(total);
+  const tb=document.getElementById('modalBoletosBody');
+  tb.innerHTML='';
+  data.forEach(b=>{
+    const stClass={pendente:'warn',vencido:'err',pago:'ok'}[b.status]||'muted';
+    tb.innerHTML+=`<tr><td><strong>${b.cliente}</strong></td><td><code>${b.num}</code></td><td><span class="bs info">${b.parcela}</span></td><td>R$ ${b.valor}</td><td>${b.venc}</td><td><span class="bs ${stClass}">${b.status}</span></td></tr>`;
+  });
+  if(!data.length) tb.innerHTML='<tr><td colspan="6" class="text-center" style="padding:1.5rem;color:var(--text-muted)">Nenhum boleto</td></tr>';
+  openModal('modalBoletosDetalhe');
+}
+
+// ══════════════════════════════════════════════
+// PROMISSÓRIAS
+// ══════════════════════════════════════════════
+function renderPromissorias(){
+  const tb=document.getElementById('promissoriasTable');
+  tb.innerHTML='';
+  promissoriasFicticias.forEach(p=>{
+    const stClass={pendente:'warn',vencida:'err',paga:'ok'}[p.status]||'muted';
+    tb.innerHTML+=`<tr>
+      <td><strong>${p.cliente}</strong></td><td>${p.veiculo}</td><td><strong>${p.valor}</strong></td><td>${p.venc}</td>
+      <td><span class="bs ${stClass}">${p.status.charAt(0).toUpperCase()+p.status.slice(1)}</span></td>
+      <td><div class="d-flex gap-2">
+        <button class="btn btn-sm btn-outline" onclick="showToast('Visualizando promissória','info')">👁</button>
+        ${p.status!=='paga'?`<button class="btn btn-sm" style="background:var(--success-soft);color:var(--success)" onclick="showToast('Promissória quitada!','success')">✓</button>`:''}
+      </div></td>
+    </tr>`;
+  });
+}
+function addPromissoria(){
+  const val=parseFloat(document.getElementById('promissoriaValor').value)||0;
+  const venc=document.getElementById('promissoriaVenc').value;
+  if(!val){showToast('Informe o valor!','error');return;}
+  promissoriasFicticias.push({cliente:document.getElementById('promissoriaCliente').value||'Cliente',veiculo:document.getElementById('promissoriaVeiculo').value||'-',valor:'R$ '+fmtNum(val),venc:venc?new Date(venc+'T00:00').toLocaleDateString('pt-BR'):'',status:'pendente'});
+  renderPromissorias();closeModal('modalNovaPromissoria');showToast('Promissória criada!','success');
+}
+
+// ══════════════════════════════════════════════
+// RELATÓRIOS
+// ══════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// RELATÓRIOS — com filtros e gráficos compactos
+// ══════════════════════════════════════════════
+const dadosPDFCompleto=[
+  {moto:"TITAN 150 ESD 2011",placa:"JIN0492",soma:8015,venda:11000,sobra:2985},
+  {moto:"FACTOR 150 ED 2016/17",placa:"PQE4779",soma:7817,venda:12000,sobra:4183},
+  {moto:"FAZER 150 SED 2014",placa:"ONR9293",soma:7450,venda:12000,sobra:4550},
+  {moto:"FAZER 250 BLUEFLEX 2016",placa:"PQN9233",soma:14000,venda:21000,sobra:7000},
+  {moto:"FACTOR 125 K 2008/09",placa:"NLG1B42",soma:3875,venda:7500,sobra:3625},
+  {moto:"FAN 150 ES 2011/12",placa:"OGI2E46",soma:7285,venda:10500,sobra:3215},
+  {moto:"BIZ 125 EX 2011",placa:"NWJ3G06",soma:6147,venda:12500,sobra:6353},
+  {moto:"FACTOR ED 125 2017/18",placa:"QAG2I17",soma:9715,venda:13000,sobra:3285},
+  {moto:"TITAN 150 KS 2006",placa:"DOY9G74",soma:5681,venda:8500,sobra:2819},
+  {moto:"BIZ 125 ES 2013",placa:"OMO4E63",soma:8250,venda:11800,sobra:3550},
+  {moto:"FAN 150 ESD 2014/15",placa:"ONP6688",soma:9154,venda:12500,sobra:3346},
+  {moto:"FACTOR 125 K 2009/10",placa:"NKV2D88",soma:5355,venda:7500,sobra:2145},
+  {moto:"FACTOR ED 2017",placa:"PRJ6543",soma:5792,venda:12500,sobra:6708},
+  {moto:"TITAN 150 ESD 2012/13",placa:"ONG2H15",soma:8602,venda:11500,sobra:2898},
+  {moto:"TITAN 150 MIX EX 2010",placa:"NWC4194",soma:3909,venda:11500,sobra:7591},
+  {moto:"FAZER 150 ED 2013/14",placa:"OTL8B28",soma:8035,venda:12000,sobra:3965},
+  {moto:"BIZ 125 EX 2015",placa:"PQH9E95",soma:8725,venda:13900,sobra:5175},
+  {moto:"TITAN 150 KS 2006 V",placa:"NGK6F83",soma:5905,venda:8000,sobra:2095},
+  {moto:"START 160 2021",placa:"RCM4J42",soma:9467,venda:14000,sobra:4533},
+  {moto:"TITAN 125 ES 2000",placa:"KDZ5278",soma:2275,venda:8000,sobra:5725},
+  {moto:"BIZ 100 ESR 2003",placa:"KFA9C15",soma:5450,venda:7500,sobra:2050},
+  {moto:"XRE 300 2015",placa:"ONH9G19",soma:8310,venda:14500,sobra:6190},
+  {moto:"CB 300R 2011",placa:"NJM6E42",soma:8200,venda:12500,sobra:4300},
+  {moto:"BIZ 125 ES 2014",placa:"ONO9H72",soma:7890,venda:11800,sobra:3910},
+  {moto:"CB 300R 2010/11",placa:"NVY4G88",soma:7836,venda:12700,sobra:4864},
+  {moto:"FAZER Y250 2006/07",placa:"NGN2G41",soma:7188,venda:11550,sobra:4362},
+  {moto:"TITAN 150 ESD 2004",placa:"KFC4825",soma:6620,venda:9200,sobra:2580},
+  {moto:"TITAN 160 2022",placa:"RCJ6I69",soma:11820,venda:18000,sobra:6180},
+  {moto:"BIZ 125 + 2007/08",placa:"MED8H17",soma:5690,venda:9900,sobra:4210},
+  {moto:"BMW/G310 GS 2020",placa:"RBM1F63",soma:26120,venda:30000,sobra:3880},
+  {moto:"TWISTER CBS 2019",placa:"PRY9208",soma:14353,venda:20000,sobra:5647},
+  {moto:"XRE 300 2012",placa:"OHA3I66",soma:9664,venda:15500,sobra:5836},
+  {moto:"BIZ 125 2022",placa:"SCJ1I22",soma:12470,venda:18500,sobra:6030},
+  {moto:"MT07 ABS 2024/25",placa:"SDM5G29",soma:40355,venda:52000,sobra:11645},
+  {moto:"FAZER FZ25 2019/20",placa:"PRP2089",soma:12840,venda:21500,sobra:8660},
+  {moto:"FAZER FZ25 2018/19",placa:"PRV5G16",soma:15020,venda:21500,sobra:6480},
+  {moto:"TWISTER CBS 2019 B",placa:"PRT2C38",soma:13500,venda:20000,sobra:6500},
+  {moto:"ROYAL HUNTER 350 2023/24",placa:"SDC7A31",soma:16350,venda:21000,sobra:4650},
+  {moto:"XT 660R 2005",placa:"JFP9H07",soma:27000,venda:35000,sobra:8000},
+  {moto:"FAZER FZ25 2020/21",placa:"RBK3I34",soma:15900,venda:19000,sobra:3100},
+  {moto:"MT03 ABS 2023",placa:"SCY3D52",soma:20354,venda:23000,sobra:2646},
+  {moto:"CROSSER S ABS 2023",placa:"SCU0B72",soma:12524,venda:20000,sobra:7476},
+  {moto:"FAN 160 2021/22",placa:"RBZ3B47",soma:12580,venda:16900,sobra:4320},
+  {moto:"YAMAHA MT07 2019",placa:"PRV9G50",soma:31596,venda:42000,sobra:10404},
+  {moto:"TWISTER 250 2020",placa:"RBO6B31",soma:15380,venda:21000,sobra:5620},
+  {moto:"FAN 160 2023",placa:"SCW4D42",soma:12276,venda:18500,sobra:6224},
+  {moto:"VW GOL 2014/15",placa:"OMT7B39",soma:31350,venda:42000,sobra:10650},
+  {moto:"ECOSPORT XLT2 2011/12",placa:"NZP9J73",soma:26750,venda:40000,sobra:13250},
+  {moto:"LANDER XTZ 250 2021/22",placa:"RCK4F94",soma:18306,venda:24000,sobra:5694},
+  {moto:"FAZER 250 2018/19",placa:"PBM4376",soma:13610,venda:22000,sobra:8390},
+  {moto:"FAZER 250cc 2017/18",placa:"PRE5C88",soma:11060,venda:22000,sobra:10940},
+  {moto:"YAMAHA MT03 2017/18",placa:"PRE9I03",soma:14300,venda:23000,sobra:8700},
+  {moto:"START 160 2018",placa:"PBP2J62",soma:9172,venda:15500,sobra:6328},
+  {moto:"FAZER 250 FZ25 2019/20",placa:"QTP4F72",soma:13643,venda:22000,sobra:8357},
+  {moto:"CB 300R 2009/10 V",placa:"JST2F17",soma:10673,venda:12500,sobra:1827},
+  {moto:"BIZ 125 2018/19",placa:"ELE9I00",soma:12330,venda:16000,sobra:3670},
+  {moto:"TITAN 160 2021/22",placa:"RCD1G46",soma:14030,venda:18500,sobra:4470},
+  {moto:"FAN 160 2020/21",placa:"RCA2J68",soma:11730,venda:17000,sobra:5270},
+  {moto:"FAZER 250 2017 B",placa:"PRG1A62",soma:12860,venda:19000,sobra:6140},
+  {moto:"FZ15 FAZER 2022/23",placa:"SCA8J67",soma:11200,venda:18000,sobra:6800},
+];
+
+let relDadosFiltrados=[...dadosPDFCompleto];
+let relPagAtual=1;
+const REL_PER_PAGE=15;
+let chartMargemInst=null,chartMarcaInst=null;
+
+function aplicarFiltroRelatorio(tipo,btn){
+  // Atualiza botões de filtro rápido
+  if(btn){
+    document.querySelectorAll('[id^="filtroBtn-"]').forEach(b=>b.classList.replace('btn-primary','btn-outline')||b.classList.remove('btn-primary'));
+    btn.classList.remove('btn-outline');btn.classList.add('btn-primary');
+  }
+
+  const busca=(document.getElementById('relBusca')?.value||'').toLowerCase();
+  const lucroMin=parseFloat(document.getElementById('relLucroMin')?.value)||0;
+  const margemMin=parseFloat(document.getElementById('relMargemMin')?.value)||0;
+  const ordem=document.getElementById('relOrdem')?.value||'lucro';
+
+  let dados=[...dadosPDFCompleto];
+
+  // Filtros rápidos
+  switch(tipo){
+    case 'maiorLucro': dados=dados.sort((a,b)=>b.sobra-a.sobra).slice(0,20); break;
+    case 'maiorMargem': dados=dados.filter(v=>v.sobra>0).sort((a,b)=>(b.sobra/b.venda)-(a.sobra/a.venda)).slice(0,20); break;
+    case 'honda': dados=dados.filter(v=>v.moto.match(/TITAN|FAN|BIZ|CB|XRE|START|BROS|TWISTER|CROSSER|LEAD|PCX|CG|TODAY|POP/i)); break;
+    case 'yamaha': dados=dados.filter(v=>v.moto.match(/FAZER|FACTOR|YBR|MT|LANDER|XTZ|FZ|CROSSER YBR|XT|ROYAL/i)); break;
+    case 'premium': dados=dados.filter(v=>v.venda>=20000); break;
+    case 'populares': dados=dados.filter(v=>v.venda<=10000); break;
+    case 'prejuizo': dados=dados.filter(v=>v.sobra>=0).sort((a,b)=>a.sobra-b.sobra).slice(0,20); break;
+    case 'busca': break; // handled below
+    default: break; // 'todos'
+  }
+
+  // Filtros adicionais (busca texto + min)
+  if(busca) dados=dados.filter(v=>v.moto.toLowerCase().includes(busca)||v.placa.toLowerCase().includes(busca));
+  if(lucroMin>0) dados=dados.filter(v=>v.sobra>=lucroMin);
+  if(margemMin>0) dados=dados.filter(v=>v.venda>0&&(v.sobra/v.venda*100)>=margemMin);
+
+  // Ordenação
+  switch(ordem){
+    case 'lucro': dados.sort((a,b)=>b.sobra-a.sobra); break;
+    case 'margem': dados.sort((a,b)=>(b.sobra/b.venda)-(a.sobra/a.venda)); break;
+    case 'venda': dados.sort((a,b)=>b.venda-a.venda); break;
+    case 'custo': dados.sort((a,b)=>b.soma-a.soma); break;
+  }
+
+  relDadosFiltrados=dados;
+  relPagAtual=1;
+  renderTabelaRelatorio(1);
+  atualizarKpisRelatorio();
+  atualizarGraficosRelatorio();
+
+  // Resumo do filtro
+  const resumo=document.getElementById('relResumoFiltro');
+  if(resumo) resumo.innerHTML=`<span class="bs info">${dados.length} registro(s) encontrado(s)</span>`;
+}
+
+function renderTabelaRelatorio(page=1){
+  relPagAtual=page;
+  const tb=document.getElementById('relatorioTop20');
+  if(!tb) return;
+  const start=(page-1)*REL_PER_PAGE;
+  const data=relDadosFiltrados.slice(start,start+REL_PER_PAGE);
+  tb.innerHTML='';
+  if(!data.length){tb.innerHTML='<tr><td colspan="7" class="text-center" style="padding:2rem;color:var(--text-muted)">Nenhum resultado para os filtros aplicados</td></tr>';renderPagination('relPagination',0,1,'renderTabelaRelatorio');return;}
+  data.forEach((v,i)=>{
+    const marg=v.venda>0?((v.sobra/v.venda)*100).toFixed(1):'0';
+    const rank=start+i+1;
+    tb.innerHTML+=`<tr>
+      <td><span class="bs ${rank<=3?'ok':'muted'}">#${rank}</span></td>
+      <td><strong>${v.moto}</strong></td>
+      <td><code style="font-size:.78rem">${v.placa}</code></td>
+      <td>R$ ${fmtNum(v.soma)}</td>
+      <td style="color:var(--success);font-weight:700">R$ ${fmtNum(v.venda)}</td>
+      <td><span class="bs ${v.sobra>5000?'ok':v.sobra>2000?'warn':'err'}">R$ ${fmtNum(v.sobra)}</span></td>
+      <td><strong style="color:${parseFloat(marg)>=25?'var(--success)':parseFloat(marg)>=15?'var(--warning)':'var(--danger)'}">${marg}%</strong></td>
+    </tr>`;
+  });
+  renderPagination('relPagination',relDadosFiltrados.length,page,'renderTabelaRelatorio');
+  const lbl=document.getElementById('relTotalLabel');
+  if(lbl) lbl.textContent=relDadosFiltrados.length+' registro(s)';
+}
+
+function atualizarKpisRelatorio(){
+  const dados=relDadosFiltrados;
+  if(!dados.length){
+    ['relKpiQtd','relKpiFat','relKpiLucro','relKpiMargem'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—';});
+    return;
+  }
+  const fat=dados.reduce((s,v)=>s+v.venda,0);
+  const lucro=dados.reduce((s,v)=>s+v.sobra,0);
+  const marg=(lucro/fat*100).toFixed(1);
+  const kpiQtd=document.getElementById('relKpiQtd');
+  const kpiFat=document.getElementById('relKpiFat');
+  const kpiLucro=document.getElementById('relKpiLucro');
+  const kpiMarg=document.getElementById('relKpiMargem');
+  if(kpiQtd) kpiQtd.textContent=dados.length;
+  if(kpiFat) kpiFat.textContent='R$ '+fmtNum(fat);
+  if(kpiLucro) kpiLucro.textContent='R$ '+fmtNum(lucro);
+  if(kpiMarg) kpiMarg.textContent=marg+'%';
+}
+
+function atualizarGraficosRelatorio(){
+  const dados=relDadosFiltrados;
+  const top8=dados.slice(0,8);
+
+  // Gráfico de barras — top 8
+  const c1=document.getElementById('chartMargem');
+  if(c1){
+    if(chartMargemInst){chartMargemInst.destroy();chartMargemInst=null;}
+    chartMargemInst=new Chart(c1,{
+      type:'bar',
+      data:{
+        labels:top8.map(v=>v.moto.replace(/\d{4}.*/,'').trim().slice(0,14)),
+        datasets:[{
+          label:'Lucro (R$)',data:top8.map(v=>v.sobra),
+          backgroundColor:top8.map(v=>v.sobra>5000?'rgba(16,185,129,0.75)':v.sobra>2000?'rgba(227,27,35,0.7)':'rgba(239,68,68,0.5)'),
+          borderRadius:6,borderSkipped:false
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'R$ '+fmtNum(ctx.raw)}}},
+        scales:{
+          x:{ticks:{font:{size:9},maxRotation:40}},
+          y:{beginAtZero:true,ticks:{font:{size:9},callback:v=>'R$'+Math.round(v/1000)+'k'}}
+        }
+      }
+    });
+  }
+
+  // Gráfico de rosca — marcas (estático, dados completos)
+  const c2=document.getElementById('chartMarca');
+  if(c2&&!chartMarcaInst){
+    const marcas={Honda:0,Yamaha:0,BMW:0,Kawasaki:0,Suzuki:0,'R. Enfield':0,Outros:0};
+    dadosPDFCompleto.forEach(v=>{
+      if(v.moto.match(/TITAN|FAN|BIZ|CB|XRE|START|BROS|TWISTER|CROSSER|LEAD|PCX|CG|TODAY|POP/i))marcas.Honda++;
+      else if(v.moto.match(/FAZER|FACTOR|YBR|MT|LANDER|XTZ|FZ|XT/i))marcas.Yamaha++;
+      else if(v.moto.match(/BMW/i))marcas.BMW++;
+      else if(v.moto.match(/KAWASAKI|Z1000/i))marcas.Kawasaki++;
+      else if(v.moto.match(/SUZUKI|INTRUDER/i))marcas.Suzuki++;
+      else if(v.moto.match(/ROYAL|HUNTER/i))marcas['R. Enfield']++;
+      else marcas.Outros++;
+    });
+    chartMarcaInst=new Chart(c2,{
+      type:'doughnut',
+      data:{
+        labels:Object.keys(marcas).filter(k=>marcas[k]>0),
+        datasets:[{
+          data:Object.values(marcas).filter(v=>v>0),
+          backgroundColor:['#e31b23','#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4','#64748b'],
+          borderWidth:2,borderColor:'#fff'
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:8}}}
+      }
+    });
+  }
+}
+
+function renderRelatorios(){
+  aplicarFiltroRelatorio('todos',document.getElementById('filtroBtn-todos'));
+}
+
+// ══════════════════════════════════════════════
+// VENDEDORES
+// ══════════════════════════════════════════════
+function renderVendedores(){
+  const grid=document.getElementById('vendedoresGrid');
+  grid.innerHTML='';
+  vendedoresLista.forEach(v=>{
+    const perc=Math.min(100,((v.faturamento/v.meta)*100)).toFixed(0);
+    grid.innerHTML+=`<div class="col-lg-4">
+      <div class="glass-card text-center">
+        <div class="av" style="width:60px;height:60px;font-size:1.3rem;background:var(--primary-soft);color:var(--primary);margin:0 auto 1rem">${v.foto}</div>
+        <h6 style="font-family:'Nunito',sans-serif;font-weight:800">${v.nome}</h6>
+        <div class="text-muted mb-3" style="font-size:.82rem">${v.tel}</div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><div class="kpi-mini"><div class="card-label">Vendas</div><div style="font-size:1.3rem;font-weight:900;color:var(--primary);font-family:'Nunito',sans-serif">${v.vendas}</div></div></div>
+          <div class="col-6"><div class="kpi-mini"><div class="card-label">Fat.</div><div style="font-size:.9rem;font-weight:700;color:var(--success);font-family:'Nunito',sans-serif">R$ ${fmtNum(v.faturamento)}</div></div></div>
+        </div>
+        <div class="mb-1 d-flex justify-content-between"><small class="text-muted">Meta ${perc}%</small><small>R$ ${fmtNum(v.meta)}</small></div>
+        <div class="progress-bar-wrap"><div class="progress-fill ${perc>=100?'green':perc>=60?'orange':''}" style="width:${perc}%"></div></div>
+        <div class="mt-3"><span class="bs info">Comissão ${v.comissao}%</span></div>
+      </div>
+    </div>`;
+  });
+}
+function addVendedor(){
+  const nome=document.getElementById('vendedorNome').value;
+  if(!nome){showToast('Informe o nome!','error');return;}
+  vendedoresLista.push({nome,cpf:document.getElementById('vendedorCpf').value,tel:document.getElementById('vendedorTel').value,meta:parseFloat(document.getElementById('vendedorMeta').value)||50000,comissao:parseFloat(document.getElementById('vendedorComissao').value)||2.5,vendas:0,faturamento:0,foto:nome.split(' ').map(x=>x[0]).slice(0,2).join('')});
+  renderVendedores();populateSelects();closeModal('modalNovoVendedor');showToast('Vendedor cadastrado!','success');
+}
+
+// ══════════════════════════════════════════════
+// USUÁRIOS
+// ══════════════════════════════════════════════
+function renderUsuarios(){
+  const tb=document.getElementById('usuariosTable');
+  tb.innerHTML='';
+  usuariosLista.forEach(u=>{
+    const ini=u.nome.split(' ').map(x=>x[0]).slice(0,2).join('');
+    const nc={Administrador:'red',Gerente:'warn',Vendedor:'ok'}[u.nivel]||'muted';
+    tb.innerHTML+=`<tr>
+      <td><code>${u.usuario}</code></td>
+      <td><div class="d-flex align-items-center gap-2"><div class="av" style="background:var(--primary-soft);color:var(--primary)">${ini}</div>${u.nome}</div></td>
+      <td><span class="bs ${nc}">${u.nivel}</span></td>
+      <td><small class="text-muted">${u.acesso}</small></td>
+      <td><span class="bs ok">${u.status}</span></td>
+      <td><div class="d-flex gap-2">
+        <button class="btn btn-sm btn-outline" onclick="showToast('Editando ${u.usuario}','info')">✏️</button>
+        ${u.usuario!=='admin'?`<button class="btn btn-sm" style="color:var(--danger);border:1px solid var(--danger)" onclick="showToast('${u.usuario} desativado','info')">🔒</button>`:''}
+      </div></td>
+    </tr>`;
+  });
+}
+
+// ══════════════════════════════════════════════
+// TABS CONTROL (Configurações)
+// ══════════════════════════════════════════════
+function renderTabsControl(){
+  const list=document.getElementById('tabsControlList');
+  if(!list)return;
+  list.innerHTML='';
+  tabsConfig.forEach((tab,i)=>{
+    list.innerHTML+=`<div class="settings-tab-item">
+      <div class="tab-info">
+        <span class="material-symbols-outlined">${tab.icon}</span>
+        <div><div class="tab-name">${tab.name}</div><div class="tab-desc">${tab.desc}</div></div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggle-${tab.id}" ${tab.active?'checked':''} onchange="toggleTab('${tab.id}',${i},this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>`;
+  });
+}
+function toggleTab(navId,index,active){
+  tabsConfig[index].active=active;
+  const el=document.getElementById(navId);
+  if(!el)return;
+  if(active){
+    el.classList.remove('hidden-nav','disabled-nav');
+  } else {
+    el.classList.add('hidden-nav','disabled-nav');
+  }
+}
+function saveTabsConfig(){
+  showToast('Configurações de menu salvas!','success');
+}
+
+// ══════════════════════════════════════════════
+// CONTRATO PDF — Gera contrato baseado no modelo
+// ══════════════════════════════════════════════
+function gerarContrato(vendaId){
+  const venda=vendasHistorico.find(v=>v.id===vendaId);
+  if(!venda){showToast('Venda não encontrada','error');return;}
+  const cliente=clientesLista.find(c=>c.nome===venda.cliente)||{nome:venda.cliente,cpf:'-',rg:'-',tel:'-',endereco:'-',cidade:'-',uf:'GO',empresa:'-'};
+  const veiculo=estoqueAtual.find(v=>v.placa===venda.placa)||{moto:venda.moto,placa:venda.placa,ano:'-',cor:'-',renavam:'-',km:'-'};
+
+  // Calcular valor a prazo
+  const valorAPrazo=venda.venda-(venda.entrada||0)-(venda.bensValor||0);
+  const valorParcela=venda.parcelas>0?valorAPrazo/venda.parcelas:0;
+
+  // Data atual formatada
+  const hoje=new Date();
+  const dataFormatada=hoje.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+
+  document.getElementById('contratoVendaId').textContent=vendaId;
+
+  const html=`
+  <div style="text-align:center;margin-bottom:1.5rem">
+    <div style="font-family:'Nunito',sans-serif;font-size:1.4rem;font-weight:900;color:var(--primary);letter-spacing:1px">⚡ ZETT MOTOS</div>
+    <div style="font-size:.75rem;color:#64748b;margin-top:2px">CNPJ: 30.402.571/0001-13 | (62) 98193-8133 | Av. Chevalier Basilio Jafet Qd.43 Lt.02 Vila Mariana, Aparecida de Goiânia - GO</div>
+  </div>
+  <div style="border-top:2px solid var(--primary);border-bottom:2px solid var(--primary);padding:.5rem 0;text-align:center;margin-bottom:1.5rem">
+    <h2 style="margin:0;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:900;letter-spacing:2px;text-transform:uppercase">Contrato de Compromisso de Compra e Venda de Veículo</h2>
+  </div>
+
+  <div style="margin-bottom:1rem;font-size:.82rem;line-height:1.9">
+    <strong>VENDEDOR:</strong> ZETT MOTOS, empresa situada na: AV. CHEVALIER BASILIO JAFET QD.43 LT.02 VILA MARIANA, APARECIDA DE GOIANIA - GO, portadora do CNPJ nº: 30.402.571/0001-13, telefone: (62) 98193-8133, de outro lado, como
+  </div>
+
+  <div style="border:2px solid #1a1a2e;border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.2rem">
+    <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:var(--primary);margin-bottom:.75rem">COMPRADOR(A)</div>
+    <div class="contract-field-row">
+      <div class="contract-field"><label>Nome</label>${cliente.nome}</div>
+    </div>
+    <div class="contract-field-row">
+      <div class="contract-field"><label>RG</label>${cliente.rg||'_______________'}</div>
+      <div class="contract-field"><label>CPF</label>${cliente.cpf}</div>
+    </div>
+    <div class="contract-field-row">
+      <div class="contract-field"><label>Telefone</label>${cliente.tel}</div>
+    </div>
+    <div class="contract-field-row">
+      <div class="contract-field"><label>Endereço</label>${cliente.endereco||'_______________________________________________'}</div>
+    </div>
+    <div class="contract-field-row">
+      <div class="contract-field"><label>Empresa</label>${cliente.empresa||'_______________'}</div>
+      <div class="contract-field"><label>Tel. Empresa</label>${cliente.telEmpresa||'_______________'}</div>
+    </div>
+    <div class="contract-field-row">
+      <div class="contract-field"><label>Como nos conheceu</label>${cliente.comoConheceu||'_______________'}</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:.5rem;font-size:.82rem">Resolvem entre si fazerem o seguinte negócio:</div>
+
+  <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:.82rem;text-transform:uppercase;letter-spacing:.5px;margin:.8rem 0 .5rem">OBJETO DO CONTRATO</div>
+  <div style="border:2px solid #1a1a2e;border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.2rem">
+    <div class="contract-field-row">
+      <div class="contract-field"><label>Marca/Modelo</label>${veiculo.moto}</div>
+      <div class="contract-field"><label>Ano/Mod</label>${veiculo.ano}</div>
+    </div>
+    <div class="contract-field-row">
+      <div class="contract-field"><label>RENAVAM</label>${veiculo.renavam||'_______________'}</div>
+    </div>
+    <div class="contract-field-row">
+      <div class="contract-field"><label>Placa</label>${veiculo.placa}</div>
+      <div class="contract-field"><label>Cor</label>${veiculo.cor||'_______________'}</div>
+      <div class="contract-field"><label>KM</label>${veiculo.km||'_______________'}</div>
+    </div>
+  </div>
+
+  <div class="contract-clause"><strong>1ª Cláusula:</strong> O veículo acima citado, objeto deste contrato, foi vendido a prazo nas seguintes condições:</div>
+  <div style="border:1.5px solid var(--border);border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.2rem;background:#fafafa">
+    <div class="contract-field-row">
+      <div class="contract-field"><label>Valor Total do Veículo</label><strong>R$ ${fmtNum(venda.venda)}</strong></div>
+    </div>
+    <div class="contract-field-row">
+      <div class="contract-field"><label>Valor da Entrada</label>R$ ${fmtNum(venda.entrada||0)}</div>
+    </div>
+    <div class="contract-field-row">
+      <div class="contract-field"><label>Valor à Prazo (R$)</label>R$ ${fmtNum(valorAPrazo)}</div>
+    </div>
+    ${venda.bens?`<div class="contract-field-row">
+      <div class="contract-field"><label>Entrada com Bens</label>${venda.bens}</div>
+      <div class="contract-field"><label>Valor</label>R$ ${fmtNum(venda.bensValor||0)}</div>
+      <div class="contract-field"><label>Placa</label>${venda.bensPlaca||'---'}</div>
+    </div>`:''}
+  </div>
+
+  ${venda.parcelas>0?`<div class="contract-clause" style="margin-bottom:1.2rem">Valor financiado em <strong>${venda.parcelas} parcelas</strong> de <strong>R$ ${fmtNum(valorParcela)}</strong> representadas por notas promissórias com 1º vencimento para ${calcProximoVencimento(venda.data)} e seus meses subsequentes.</div>`:''}
+
+  <div class="contract-clause"><strong>1.2:</strong> O atraso no pagamento das parcelas acima referidas, implicará na aplicação de juros e multas de 0,5% ao dia sobre o valor da mesma.</div>
+  <div class="contract-clause"><strong>2ª Cláusula:</strong> A inadimplência por parte do COMPRADOR, após o vencimento da primeira parcela, obrigará o VENDEDOR a repassar o referido débito para seguradora (EMPRESA TERCERIZADA), para que seja tomada todas as medidas legais cabíveis, inclusive pleitear a BUSCA E APREENSÃO do referido veículo, para garantia do cumprimento das obrigações acima mencionadas na cláusula primeira.</div>
+  <div class="contract-clause"><strong>3ª Cláusula:</strong> O COMPRADOR tem ciência que após a assinatura deste contrato, será efetuado o comunicado de venda do veículo citado. Impedindo a emissão do CRLV e a transferência para terceiros.</div>
+  <div class="contract-clause"><strong>3.1 Cláusula:</strong> É DE RESPONSABILIDADE DO COMPRADOR MANTER O CRLV ATUALIZADO PERANTE O DEPARTAMENTO DE TRÂNSITO LOCAL (NÃO É OBRIGATÓRIO PERANTE A LOJA) EM CASO DE APREENSÃO, A LOJA NÃO SE RESPONSABILIZA. TAXA DE ATUALIZAÇÃO R$ 250,00.</div>
+  <div class="contract-clause"><strong>4ª Cláusula:</strong> Após a quitação da última parcela o COMPRADOR assumirá a responsabilidade de efetuar a transferência do veículo para o seu nome junto ao DETRAN, e fica ciente que para este fim terá que desembolsar a quantia necessária.</div>
+  <div class="contract-clause"><strong>5ª Cláusula:</strong> Em caso de apreensão do veículo, será cobrada uma taxa no valor de R$ 450,00 (quatrocentos e cinquenta reais) do comprador, referente aos serviços prestados para a retirada do veículo. <strong>Vale ressaltar que qualquer ônus gerado para a liberação do mesmo é de responsabilidade do comprador.</strong></div>
+  <div class="contract-clause"><strong>6ª Cláusula:</strong> O COMPRADOR declara já ter vistoriado totalmente o veículo acima, quanto ao seu estado geral de conservação, funcionamento e assim o aceita no estado em que se encontra.</div>
+  <div class="contract-clause"><strong>7ª Cláusula:</strong> Em caso de morte do COMPRADOR seus herdeiros ficarão responsáveis pela obrigação solidária do débito até sua quitação.</div>
+  <div class="contract-clause"><strong>8ª Cláusula:</strong> Após a assinatura deste, O COMPRADOR assume toda responsabilidade cívil e criminal, caso o referido veículo objeto deste contrato venha a se envolver em algum acidente de trânsito e causar danos ao condutor ou a terceiros. Inclusive se responsabiliza por quaisquer outros danos causados em decorrência da má utilização do bem adquirido.</div>
+  <div class="contract-clause"><strong>9ª Cláusula:</strong> Em caso de arrependimento ou qualquer outra circunstância de alguma das partes contratantes, a parte arrependida terá 24 horas a partir da assinatura deste para se manifestar e pagará a outra parte uma taxa de 10% (dez por cento) do valor total do veículo, citado na cláusula primeira deste contrato, a título de arrependimento, após esse prazo a taxa será de 30% (trinta por cento).</div>
+  <div class="contract-clause"><strong>10ª Cláusula:</strong> Este contrato entrará em vigor na data de sua assinatura e cessará seus efeitos quando for quitada a última parcela da dívida, a que se refere a cláusula primeira. Este contrato é intransferível, assim como seu objeto.</div>
+  <div class="contract-clause"><strong>11ª Cláusula:</strong> O objeto deste contrato possui garantia de motor e câmbio de 90 dias ou 3 mil quilômetros rodados, sendo de responsabilidade do comprador manter o veículo em perfeito estado, assim como seus lubrificantes trocados a cada 1000 (mil) quilômetros ou conforme estipulado pelo fabricante.</div>
+  <div class="contract-clause" style="margin-top:1rem">O contrato celebrado entre as partes é regular e produz seus efeitos jurídicos, em conformidade com a Carta Magna que determina em seu Art. 5º inciso XXXVI: "a lei não prejudicará o direito adquirido, o ato jurídico perfeito e a coisa julgada".</div>
+  <div class="contract-clause">As partes contratantes, elegem o foro da cidade de Goiânia, Estado de Goiás, para dirimirem quaisquer dúvidas oriundas deste contrato. E, por estarem assim justos e contratados, cientes de todas as cláusulas e condições estipuladas neste contrato, o qual foi redigido de forma clara e de fácil compreensão, assinam o presente em 02 (duas) vias de igual forma e teor.</div>
+
+  <div style="margin-top:2rem;text-align:right;font-size:.82rem"><strong>Aparecida de Goiânia - GO, ${dataFormatada}</strong></div>
+
+  <div style="display:flex;gap:2rem;margin-top:3rem">
+    <div style="flex:1;text-align:center">
+      <div style="border-top:1.5px solid #1a1a2e;padding-top:.4rem;font-size:.82rem">
+        <div><strong>ZETT MOTOS</strong></div>
+        <div style="color:#64748b;font-size:.75rem">VENDEDOR — CNPJ: 30.402.571/0001-13</div>
+      </div>
+    </div>
+    <div style="flex:1;text-align:center">
+      <div style="border-top:1.5px solid #1a1a2e;padding-top:.4rem;font-size:.82rem">
+        <div><strong>${cliente.nome}</strong></div>
+        <div style="color:#64748b;font-size:.75rem">COMPRADOR — CPF: ${cliente.cpf}</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:2rem;text-align:center;border:1px dashed var(--border);border-radius:8px;padding:.75rem">
+    <div style="font-size:.75rem;color:#64748b;font-family:'Nunito',sans-serif;font-weight:700">TESTEMUNHA 1: _________________________ CPF: _________________ &nbsp;&nbsp;&nbsp; TESTEMUNHA 2: _________________________ CPF: _________________</div>
+  </div>`;
+
+  document.getElementById('contratoPreview').innerHTML=html;
+  openModal('modalContrato');
+}
+
+function calcProximoVencimento(dataVenda){
+  if(!dataVenda) return '___/___/_____';
+  const partes=dataVenda.split('/');
+  if(partes.length<3) return '___/___/_____';
+  const d=new Date(parseInt(partes[2]),parseInt(partes[1])-1,parseInt(partes[0]));
+  d.setMonth(d.getMonth()+1);
+  return d.toLocaleDateString('pt-BR');
+}
+
+function imprimirContrato(){
+  const content=document.getElementById('contratoPreview').innerHTML;
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Contrato Zett Motos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Nunito Sans',sans-serif;font-size:11px;line-height:1.7;color:#1a1a2e;padding:20mm 18mm;}
+    @media print{body{padding:15mm;}@page{size:A4;margin:15mm;}}
+    h2{font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;text-align:center;text-transform:uppercase;letter-spacing:2px;}
+    .contract-field-row{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:4px;}
+    .contract-field{flex:1;min-width:150px;border-bottom:1px solid #1a1a2e;padding:2px 0;font-size:11px;}
+    .contract-field label{font-size:9px;font-weight:700;text-transform:uppercase;color:#64748b;display:block;}
+    .contract-clause{margin-bottom:6px;font-size:11px;text-align:justify;}
+    .contract-clause strong{font-weight:800;}
+    strong{font-weight:800;}
+  </style></head><body>${content}<br><script>window.onload=()=>{window.print();}<\/script></body></html>`);
+  win.document.close();
+}
+
+// ══════════════════════════════════════════════
+// POPULATE SELECTS
+// ══════════════════════════════════════════════
+function populateSelects(){
+  const vendaVeic=document.getElementById('vendaVeiculo');
+  if(vendaVeic){
+    const cur=vendaVeic.value;
+    vendaVeic.innerHTML='<option value="">Selecione um veículo...</option>';
+    estoqueAtual.filter(v=>v.status==='Disponível').forEach(v=>{vendaVeic.innerHTML+=`<option value="${v.placa}">${v.placa} — ${v.moto} (${v.ano})</option>`;});
+    if(cur) vendaVeic.value=cur;
+  }
+  ['vendaCliente','boletoCliente','promissoriaCliente'].forEach(id=>{
+    const sel=document.getElementById(id);
+    if(!sel) return;
+    sel.innerHTML='<option value="">Selecione um cliente...</option>';
+    clientesLista.forEach(c=>{sel.innerHTML+=`<option value="${c.nome}">${c.nome}</option>`;});
+  });
+  const vendaVend=document.getElementById('vendaVendedor');
+  if(vendaVend){
+    vendaVend.innerHTML='<option value="">Selecione...</option>';
+    vendedoresLista.forEach(v=>{vendaVend.innerHTML+=`<option value="${v.nome}">${v.nome}</option>`;});
+  }
+}
+
+// ══════════════════════════════════════════════
+// PAGINATION
+// ══════════════════════════════════════════════
+function renderPagination(containerId,total,currentPage,fn){
+  const c=document.getElementById(containerId);
+  if(!c) return;
+  const tp=Math.ceil(total/PER_PAGE);
+  if(tp<=1){c.innerHTML='';return;}
+  let html=`<button class="page-btn" onclick="${fn}(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+  for(let i=1;i<=tp;i++){
+    if(i===1||i===tp||Math.abs(i-currentPage)<=1) html+=`<button class="page-btn ${i===currentPage?'active':''}" onclick="${fn}(${i})">${i}</button>`;
+    else if(Math.abs(i-currentPage)===2) html+=`<span style="padding:5px 8px;color:var(--text-muted)">…</span>`;
+  }
+  html+=`<button class="page-btn" onclick="${fn}(${currentPage+1})" ${currentPage===tp?'disabled':''}>›</button>`;
+  c.innerHTML=html;
+}
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+function fmtNum(n){return(parseFloat(n)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-overlay.show').forEach(m=>m.classList.remove('show'));});
+</script>
+</body>
+</html>
